@@ -4640,6 +4640,18 @@ class $UserProfilesTable extends UserProfiles
     ),
     defaultValue: const Constant(true),
   );
+  static const VerificationMeta _workoutDaysMeta = const VerificationMeta(
+    'workoutDays',
+  );
+  @override
+  late final GeneratedColumn<String> workoutDays = GeneratedColumn<String>(
+    'workout_days',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+    defaultValue: const Constant('1,3,5'),
+  );
   static const VerificationMeta _mealRemindersEnabledMeta =
       const VerificationMeta('mealRemindersEnabled');
   @override
@@ -4730,6 +4742,7 @@ class $UserProfilesTable extends UserProfiles
     caloriePhase,
     customCalorieTarget,
     workoutEnabled,
+    workoutDays,
     mealRemindersEnabled,
     isDarkMode,
     waterRemindersEnabled,
@@ -4871,6 +4884,15 @@ class $UserProfilesTable extends UserProfiles
         ),
       );
     }
+    if (data.containsKey('workout_days')) {
+      context.handle(
+        _workoutDaysMeta,
+        workoutDays.isAcceptableOrUnknown(
+          data['workout_days']!,
+          _workoutDaysMeta,
+        ),
+      );
+    }
     if (data.containsKey('meal_reminders_enabled')) {
       context.handle(
         _mealRemindersEnabledMeta,
@@ -4985,6 +5007,10 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.bool,
         data['${effectivePrefix}workout_enabled'],
       )!,
+      workoutDays: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}workout_days'],
+      )!,
       mealRemindersEnabled: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}meal_reminders_enabled'],
@@ -5030,6 +5056,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
   final String caloriePhase;
   final int customCalorieTarget;
   final bool workoutEnabled;
+  final String workoutDays;
   final bool mealRemindersEnabled;
   final bool isDarkMode;
   final bool waterRemindersEnabled;
@@ -5051,6 +5078,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     required this.caloriePhase,
     required this.customCalorieTarget,
     required this.workoutEnabled,
+    required this.workoutDays,
     required this.mealRemindersEnabled,
     required this.isDarkMode,
     required this.waterRemindersEnabled,
@@ -5075,6 +5103,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     map['calorie_phase'] = Variable<String>(caloriePhase);
     map['custom_calorie_target'] = Variable<int>(customCalorieTarget);
     map['workout_enabled'] = Variable<bool>(workoutEnabled);
+    map['workout_days'] = Variable<String>(workoutDays);
     map['meal_reminders_enabled'] = Variable<bool>(mealRemindersEnabled);
     map['is_dark_mode'] = Variable<bool>(isDarkMode);
     map['water_reminders_enabled'] = Variable<bool>(waterRemindersEnabled);
@@ -5102,6 +5131,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       caloriePhase: Value(caloriePhase),
       customCalorieTarget: Value(customCalorieTarget),
       workoutEnabled: Value(workoutEnabled),
+      workoutDays: Value(workoutDays),
       mealRemindersEnabled: Value(mealRemindersEnabled),
       isDarkMode: Value(isDarkMode),
       waterRemindersEnabled: Value(waterRemindersEnabled),
@@ -5133,6 +5163,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
         json['customCalorieTarget'],
       ),
       workoutEnabled: serializer.fromJson<bool>(json['workoutEnabled']),
+      workoutDays: serializer.fromJson<String>(json['workoutDays']),
       mealRemindersEnabled: serializer.fromJson<bool>(
         json['mealRemindersEnabled'],
       ),
@@ -5167,6 +5198,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       'caloriePhase': serializer.toJson<String>(caloriePhase),
       'customCalorieTarget': serializer.toJson<int>(customCalorieTarget),
       'workoutEnabled': serializer.toJson<bool>(workoutEnabled),
+      'workoutDays': serializer.toJson<String>(workoutDays),
       'mealRemindersEnabled': serializer.toJson<bool>(mealRemindersEnabled),
       'isDarkMode': serializer.toJson<bool>(isDarkMode),
       'waterRemindersEnabled': serializer.toJson<bool>(waterRemindersEnabled),
@@ -5193,6 +5225,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     String? caloriePhase,
     int? customCalorieTarget,
     bool? workoutEnabled,
+    String? workoutDays,
     bool? mealRemindersEnabled,
     bool? isDarkMode,
     bool? waterRemindersEnabled,
@@ -5214,6 +5247,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     caloriePhase: caloriePhase ?? this.caloriePhase,
     customCalorieTarget: customCalorieTarget ?? this.customCalorieTarget,
     workoutEnabled: workoutEnabled ?? this.workoutEnabled,
+    workoutDays: workoutDays ?? this.workoutDays,
     mealRemindersEnabled: mealRemindersEnabled ?? this.mealRemindersEnabled,
     isDarkMode: isDarkMode ?? this.isDarkMode,
     waterRemindersEnabled: waterRemindersEnabled ?? this.waterRemindersEnabled,
@@ -5254,6 +5288,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       workoutEnabled: data.workoutEnabled.present
           ? data.workoutEnabled.value
           : this.workoutEnabled,
+      workoutDays: data.workoutDays.present
+          ? data.workoutDays.value
+          : this.workoutDays,
       mealRemindersEnabled: data.mealRemindersEnabled.present
           ? data.mealRemindersEnabled.value
           : this.mealRemindersEnabled,
@@ -5290,6 +5327,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           ..write('caloriePhase: $caloriePhase, ')
           ..write('customCalorieTarget: $customCalorieTarget, ')
           ..write('workoutEnabled: $workoutEnabled, ')
+          ..write('workoutDays: $workoutDays, ')
           ..write('mealRemindersEnabled: $mealRemindersEnabled, ')
           ..write('isDarkMode: $isDarkMode, ')
           ..write('waterRemindersEnabled: $waterRemindersEnabled, ')
@@ -5300,7 +5338,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
   }
 
   @override
-  int get hashCode => Object.hash(
+  int get hashCode => Object.hashAll([
     id,
     createdAt,
     updatedAt,
@@ -5316,12 +5354,13 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     caloriePhase,
     customCalorieTarget,
     workoutEnabled,
+    workoutDays,
     mealRemindersEnabled,
     isDarkMode,
     waterRemindersEnabled,
     permissionBannerDismissed,
     onboardingCompleted,
-  );
+  ]);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -5341,6 +5380,7 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           other.caloriePhase == this.caloriePhase &&
           other.customCalorieTarget == this.customCalorieTarget &&
           other.workoutEnabled == this.workoutEnabled &&
+          other.workoutDays == this.workoutDays &&
           other.mealRemindersEnabled == this.mealRemindersEnabled &&
           other.isDarkMode == this.isDarkMode &&
           other.waterRemindersEnabled == this.waterRemindersEnabled &&
@@ -5364,6 +5404,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
   final Value<String> caloriePhase;
   final Value<int> customCalorieTarget;
   final Value<bool> workoutEnabled;
+  final Value<String> workoutDays;
   final Value<bool> mealRemindersEnabled;
   final Value<bool> isDarkMode;
   final Value<bool> waterRemindersEnabled;
@@ -5386,6 +5427,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     this.caloriePhase = const Value.absent(),
     this.customCalorieTarget = const Value.absent(),
     this.workoutEnabled = const Value.absent(),
+    this.workoutDays = const Value.absent(),
     this.mealRemindersEnabled = const Value.absent(),
     this.isDarkMode = const Value.absent(),
     this.waterRemindersEnabled = const Value.absent(),
@@ -5409,6 +5451,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     this.caloriePhase = const Value.absent(),
     required int customCalorieTarget,
     this.workoutEnabled = const Value.absent(),
+    this.workoutDays = const Value.absent(),
     this.mealRemindersEnabled = const Value.absent(),
     this.isDarkMode = const Value.absent(),
     this.waterRemindersEnabled = const Value.absent(),
@@ -5437,6 +5480,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Expression<String>? caloriePhase,
     Expression<int>? customCalorieTarget,
     Expression<bool>? workoutEnabled,
+    Expression<String>? workoutDays,
     Expression<bool>? mealRemindersEnabled,
     Expression<bool>? isDarkMode,
     Expression<bool>? waterRemindersEnabled,
@@ -5461,6 +5505,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       if (customCalorieTarget != null)
         'custom_calorie_target': customCalorieTarget,
       if (workoutEnabled != null) 'workout_enabled': workoutEnabled,
+      if (workoutDays != null) 'workout_days': workoutDays,
       if (mealRemindersEnabled != null)
         'meal_reminders_enabled': mealRemindersEnabled,
       if (isDarkMode != null) 'is_dark_mode': isDarkMode,
@@ -5490,6 +5535,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Value<String>? caloriePhase,
     Value<int>? customCalorieTarget,
     Value<bool>? workoutEnabled,
+    Value<String>? workoutDays,
     Value<bool>? mealRemindersEnabled,
     Value<bool>? isDarkMode,
     Value<bool>? waterRemindersEnabled,
@@ -5513,6 +5559,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       caloriePhase: caloriePhase ?? this.caloriePhase,
       customCalorieTarget: customCalorieTarget ?? this.customCalorieTarget,
       workoutEnabled: workoutEnabled ?? this.workoutEnabled,
+      workoutDays: workoutDays ?? this.workoutDays,
       mealRemindersEnabled: mealRemindersEnabled ?? this.mealRemindersEnabled,
       isDarkMode: isDarkMode ?? this.isDarkMode,
       waterRemindersEnabled:
@@ -5572,6 +5619,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     if (workoutEnabled.present) {
       map['workout_enabled'] = Variable<bool>(workoutEnabled.value);
     }
+    if (workoutDays.present) {
+      map['workout_days'] = Variable<String>(workoutDays.value);
+    }
     if (mealRemindersEnabled.present) {
       map['meal_reminders_enabled'] = Variable<bool>(
         mealRemindersEnabled.value,
@@ -5617,6 +5667,7 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
           ..write('caloriePhase: $caloriePhase, ')
           ..write('customCalorieTarget: $customCalorieTarget, ')
           ..write('workoutEnabled: $workoutEnabled, ')
+          ..write('workoutDays: $workoutDays, ')
           ..write('mealRemindersEnabled: $mealRemindersEnabled, ')
           ..write('isDarkMode: $isDarkMode, ')
           ..write('waterRemindersEnabled: $waterRemindersEnabled, ')
@@ -8381,6 +8432,7 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       Value<String> caloriePhase,
       required int customCalorieTarget,
       Value<bool> workoutEnabled,
+      Value<String> workoutDays,
       Value<bool> mealRemindersEnabled,
       Value<bool> isDarkMode,
       Value<bool> waterRemindersEnabled,
@@ -8405,6 +8457,7 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<String> caloriePhase,
       Value<int> customCalorieTarget,
       Value<bool> workoutEnabled,
+      Value<String> workoutDays,
       Value<bool> mealRemindersEnabled,
       Value<bool> isDarkMode,
       Value<bool> waterRemindersEnabled,
@@ -8494,6 +8547,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<bool> get workoutEnabled => $composableBuilder(
     column: $table.workoutEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get workoutDays => $composableBuilder(
+    column: $table.workoutDays,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8607,6 +8665,11 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get workoutDays => $composableBuilder(
+    column: $table.workoutDays,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<bool> get mealRemindersEnabled => $composableBuilder(
     column: $table.mealRemindersEnabled,
     builder: (column) => ColumnOrderings(column),
@@ -8703,6 +8766,11 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get workoutDays => $composableBuilder(
+    column: $table.workoutDays,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<bool> get mealRemindersEnabled => $composableBuilder(
     column: $table.mealRemindersEnabled,
     builder: (column) => column,
@@ -8775,6 +8843,7 @@ class $$UserProfilesTableTableManager
                 Value<String> caloriePhase = const Value.absent(),
                 Value<int> customCalorieTarget = const Value.absent(),
                 Value<bool> workoutEnabled = const Value.absent(),
+                Value<String> workoutDays = const Value.absent(),
                 Value<bool> mealRemindersEnabled = const Value.absent(),
                 Value<bool> isDarkMode = const Value.absent(),
                 Value<bool> waterRemindersEnabled = const Value.absent(),
@@ -8797,6 +8866,7 @@ class $$UserProfilesTableTableManager
                 caloriePhase: caloriePhase,
                 customCalorieTarget: customCalorieTarget,
                 workoutEnabled: workoutEnabled,
+                workoutDays: workoutDays,
                 mealRemindersEnabled: mealRemindersEnabled,
                 isDarkMode: isDarkMode,
                 waterRemindersEnabled: waterRemindersEnabled,
@@ -8821,6 +8891,7 @@ class $$UserProfilesTableTableManager
                 Value<String> caloriePhase = const Value.absent(),
                 required int customCalorieTarget,
                 Value<bool> workoutEnabled = const Value.absent(),
+                Value<String> workoutDays = const Value.absent(),
                 Value<bool> mealRemindersEnabled = const Value.absent(),
                 Value<bool> isDarkMode = const Value.absent(),
                 Value<bool> waterRemindersEnabled = const Value.absent(),
@@ -8843,6 +8914,7 @@ class $$UserProfilesTableTableManager
                 caloriePhase: caloriePhase,
                 customCalorieTarget: customCalorieTarget,
                 workoutEnabled: workoutEnabled,
+                workoutDays: workoutDays,
                 mealRemindersEnabled: mealRemindersEnabled,
                 isDarkMode: isDarkMode,
                 waterRemindersEnabled: waterRemindersEnabled,

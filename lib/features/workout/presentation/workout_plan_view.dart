@@ -1,26 +1,31 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_time/core/domain/models/workout_models.dart';
 import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
+import 'package:meal_time/core/utils/time_utils.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/rest_timer_pill.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
 import 'package:meal_time/features/workout/presentation/widgets/exercise_editor_sheet.dart';
 import 'package:meal_time/features/workout/presentation/widgets/workout_exercise_card.dart';
 
-/// Embedded Mon / Wed / Fri home-workout routine view inside the Routine tab.
+/// Embedded home-workout routine view inside the Routine tab.
 class WorkoutPlanView extends ConsumerWidget {
   const WorkoutPlanView({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final profileAsync = ref.watch(userProfileProvider);
     final exercisesAsync = ref.watch(workoutExercisesProvider);
     final logsAsync = ref.watch(todayWorkoutSetLogsProvider);
     final dateKey = ref.watch(todayDateKeyProvider);
     final now = ref.watch(currentTimeProvider);
     final timerVisible = ref.watch(restTimerProvider).isVisible;
 
+    final profile = profileAsync.asData?.value;
+    final workoutDays = profile?.workoutDays ?? TimeUtils.defaultWorkoutDays;
     final exercises =
         exercisesAsync.asData?.value ?? const <WorkoutExerciseModel>[];
     final logs = logsAsync.asData?.value ?? const <WorkoutSetLogModel>[];
@@ -34,8 +39,9 @@ class WorkoutPlanView extends ConsumerWidget {
         exercises.fold<int>(0, (sum, ex) => sum + ex.targetSets);
     final completedSets = exercises.fold<int>(0, (sum, ex) {
       final exLogs = logsByExercise[ex.id] ?? const [];
-      final doneForEx =
-          exLogs.where((l) => l.isCompleted && l.setNumber <= ex.targetSets).length;
+      final doneForEx = exLogs
+          .where((l) => l.isCompleted && l.setNumber <= ex.targetSets)
+          .length;
       return sum + doneForEx;
     });
 
@@ -60,7 +66,7 @@ class WorkoutPlanView extends ConsumerWidget {
                   Row(
                     children: [
                       Text(
-                        'Mon / Wed / Fri Routine',
+                        'Workout Routine',
                         style: theme.textTheme.titleMedium?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
@@ -76,7 +82,7 @@ class WorkoutPlanView extends ConsumerWidget {
                   ),
                   const SizedBox(height: 6),
                   Text(
-                    'Bodyweight + loaded backpack strength. Tap any set to check it off, or tap the tune icon to log reps.',
+                    'Tap weekday pills to adjust training days, or tap any set below to check it off and log reps.',
                     style: theme.textTheme.bodySmall?.copyWith(
                       color: semantic.textSecondary,
                     ),
@@ -84,21 +90,34 @@ class WorkoutPlanView extends ConsumerWidget {
                   const SizedBox(height: 12),
                   Row(
                     children: [
-                      _DayBadge(
-                        label: 'Mon',
-                        isActive: now.weekday == DateTime.monday,
+                      Expanded(
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: List.generate(7, (idx) {
+                            final weekday = idx + 1;
+                            final isScheduled = workoutDays.contains(weekday);
+                            final isToday = now.weekday == weekday;
+                            return _DayToggleBadge(
+                              label: TimeUtils.weekdayLetter(weekday),
+                              isScheduled: isScheduled,
+                              isToday: isToday,
+                              onTap: () {
+                                HapticFeedback.selectionClick();
+                                final updated = workoutDays.toSet();
+                                if (isScheduled && updated.length > 1) {
+                                  updated.remove(weekday);
+                                } else {
+                                  updated.add(weekday);
+                                }
+                                ref
+                                    .read(weightRepositoryProvider)
+                                    .updateWorkoutDays(updated.toList());
+                              },
+                            );
+                          }),
+                        ),
                       ),
-                      const SizedBox(width: 6),
-                      _DayBadge(
-                        label: 'Wed',
-                        isActive: now.weekday == DateTime.wednesday,
-                      ),
-                      const SizedBox(width: 6),
-                      _DayBadge(
-                        label: 'Fri',
-                        isActive: now.weekday == DateTime.friday,
-                      ),
-                      const Spacer(),
+                      const SizedBox(width: 10),
                       OutlinedButton.icon(
                         style: OutlinedButton.styleFrom(
                           padding: const EdgeInsets.symmetric(
@@ -112,7 +131,7 @@ class WorkoutPlanView extends ConsumerWidget {
                         onPressed: () =>
                             ref.read(restTimerProvider.notifier).open(),
                         icon: const Icon(Icons.timer_outlined, size: 16),
-                        label: const Text('Rest Timer'),
+                        label: const Text('Rest'),
                       ),
                     ],
                   ),
@@ -203,32 +222,48 @@ class WorkoutPlanView extends ConsumerWidget {
   }
 }
 
-class _DayBadge extends StatelessWidget {
-  const _DayBadge({required this.label, required this.isActive});
+class _DayToggleBadge extends StatelessWidget {
+  const _DayToggleBadge({
+    required this.label,
+    required this.isScheduled,
+    required this.isToday,
+    required this.onTap,
+  });
 
   final String label;
-  final bool isActive;
+  final bool isScheduled;
+  final bool isToday;
+  final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-      decoration: BoxDecoration(
-        color: isActive ? semantic.completedSurface : semantic.subtleFill,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(
-          color: isActive ? semantic.completedBorder : semantic.border,
+    return InkWell(
+      borderRadius: BorderRadius.circular(999),
+      onTap: onTap,
+      child: Container(
+        width: 30,
+        height: 30,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: isScheduled ? semantic.completedSurface : semantic.subtleFill,
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: isToday
+                ? theme.colorScheme.primary
+                : (isScheduled ? semantic.completedBorder : semantic.border),
+            width: isToday ? 1.5 : 1,
+          ),
         ),
-      ),
-      child: Text(
-        label,
-        style: theme.textTheme.labelSmall?.copyWith(
-          fontWeight: FontWeight.w700,
-          color: isActive
-              ? semantic.completedForeground
-              : semantic.textSecondary,
+        child: Text(
+          label,
+          style: theme.textTheme.labelSmall?.copyWith(
+            fontWeight: FontWeight.w700,
+            color: isScheduled
+                ? semantic.completedForeground
+                : semantic.textSecondary,
+          ),
         ),
       ),
     );

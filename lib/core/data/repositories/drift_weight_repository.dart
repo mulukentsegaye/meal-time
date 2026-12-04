@@ -64,6 +64,9 @@ class DriftWeightRepository implements WeightRepository {
             caloriePhase: const Value('week4'),
             customCalorieTarget: Value(input.dailyCalorieTarget),
             workoutEnabled: Value(input.workoutEnabled),
+            workoutDays: Value(
+              (input.workoutDays.toSet().toList()..sort()).join(','),
+            ),
             mealRemindersEnabled: Value(input.mealRemindersEnabled),
             waterRemindersEnabled: Value(input.waterRemindersEnabled),
             isDarkMode: Value(preserveDarkMode),
@@ -89,6 +92,9 @@ class DriftWeightRepository implements WeightRepository {
                 caloriePhase: const Value('week4'),
                 customCalorieTarget: input.dailyCalorieTarget,
                 workoutEnabled: Value(input.workoutEnabled),
+                workoutDays: Value(
+                  (input.workoutDays.toSet().toList()..sort()).join(','),
+                ),
                 mealRemindersEnabled: Value(input.mealRemindersEnabled),
                 isDarkMode: Value(preserveDarkMode),
                 waterRemindersEnabled: Value(input.waterRemindersEnabled),
@@ -313,6 +319,23 @@ class DriftWeightRepository implements WeightRepository {
         .write(
       UserProfilesCompanion(
         workoutEnabled: Value(enabled),
+        updatedAt: Value(now),
+        isSynced: const Value(false),
+      ),
+    );
+  }
+
+  @override
+  Future<void> updateWorkoutDays(List<int> workoutDays) async {
+    final profile = await getProfile();
+    if (profile == null) return;
+    final clean = workoutDays.where((d) => d >= 1 && d <= 7).toSet().toList()
+      ..sort();
+    final now = DateTime.now();
+    await (_db.update(_db.userProfiles)..where((t) => t.id.equals(profile.id)))
+        .write(
+      UserProfilesCompanion(
+        workoutDays: Value(clean.join(',')),
         updatedAt: Value(now),
         isSynced: const Value(false),
       ),
@@ -556,6 +579,7 @@ class DriftWeightRepository implements WeightRepository {
       caloriePhase: CaloriePhase.fromKey(row.caloriePhase),
       customCalorieTarget: row.customCalorieTarget,
       workoutEnabled: row.workoutEnabled,
+      workoutDays: TimeUtils.parseWorkoutDays(row.workoutDays),
       mealRemindersEnabled: row.mealRemindersEnabled,
       isDarkMode: row.isDarkMode,
       waterRemindersEnabled: row.waterRemindersEnabled,

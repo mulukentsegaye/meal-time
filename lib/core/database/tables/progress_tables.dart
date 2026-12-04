@@ -15,6 +15,8 @@ class UserProfiles extends Table with SyncColumnsMixin {
   IntColumn get customCalorieTarget => integer()();
   BoolColumn get workoutEnabled =>
       boolean().withDefault(const Constant(true))();
+  TextColumn get workoutDays =>
+      text().withDefault(const Constant('1,3,5'))();
   BoolColumn get mealRemindersEnabled =>
       boolean().withDefault(const Constant(true))();
   BoolColumn get isDarkMode => boolean().withDefault(const Constant(false))();

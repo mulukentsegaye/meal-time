@@ -154,6 +154,25 @@ void main() {
       final windows = RoutinePlanBuilder.buildHydrationWindows(input, meals);
       expect(windows.isNotEmpty, isTrue);
       expect(windows.fold<int>(0, (s, w) => s + w.targetMl), 2800);
+
+      final sevenMeals = RoutinePlanBuilder.buildMeals(
+        const OnboardingInput(
+          heightCm: 178,
+          weightKg: 68,
+          goal: UserGoal.custom,
+          dailyCalorieTarget: 2800,
+          dailyWaterGoalMl: 2800,
+          mealsPerDay: 7,
+          firstMealHour: 7,
+          firstMealMinute: 30,
+          workoutEnabled: true,
+          workoutDays: [2, 4, 6],
+          mealRemindersEnabled: true,
+          waterRemindersEnabled: false,
+        ),
+      );
+      expect(sevenMeals.length, 7);
+      expect(sevenMeals.fold<int>(0, (s, m) => s + m.calories), 2800);
     });
   });
 
@@ -277,8 +296,13 @@ void main() {
         await tester.tap(find.text('Continue'));
         await tester.pumpAndSettle();
 
-        // Step 3: Workout & Reminders -> Build My Routine
+        // Step 3: Custom workout days + Build My Routine
         expect(find.text('Step 3 of 3'), findsOneWidget);
+        expect(find.text('Workout Days'), findsOneWidget);
+        await tester.tap(find.text('T / T / S'));
+        await tester.pumpAndSettle();
+        expect(find.text('Tue · Thu · Sat'), findsWidgets);
+
         await tester.tap(find.text('Build My Routine'));
         await tester.pumpAndSettle();
 
@@ -287,6 +311,10 @@ void main() {
         expect(find.text('Daily Calories'), findsOneWidget);
         expect(find.text('Hydration'), findsOneWidget);
         expect(find.text('Safe window to hydrate'), findsOneWidget);
+
+        final savedProfile =
+            await (db.select(db.userProfiles)).getSingle();
+        expect(savedProfile.workoutDays, '2,4,6');
 
         final createdMeals = await db.select(db.mealTemplates).get();
         expect(createdMeals.length, 4);
@@ -301,7 +329,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Default Meal Schedule'), findsOneWidget);
 
-        await tester.tap(find.text('Workout (M/W/F)'));
+        await tester.tap(find.text('Workout'));
         await tester.pumpAndSettle();
         expect(find.text('Incline Chair Pushups'), findsOneWidget);
 

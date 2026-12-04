@@ -58,7 +58,7 @@ class RoutineScreen extends ConsumerWidget {
                   ButtonSegment<int>(
                     value: 1,
                     icon: Icon(Icons.fitness_center_rounded, size: 17),
-                    label: Text('Workout (M/W/F)'),
+                    label: Text('Workout'),
                   ),
                 ],
                 selected: {subTab},

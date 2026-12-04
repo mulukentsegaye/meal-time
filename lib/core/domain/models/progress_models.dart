@@ -19,6 +19,12 @@ enum UserGoal {
     title: 'Consistent Daily Routine',
     subtitle: 'Reliable meal timing & smart hydration habits',
     calorieOffset: 0,
+  ),
+  custom(
+    key: 'custom',
+    title: 'Custom Focus',
+    subtitle: 'Set your own calorie pace, meal count & schedule',
+    calorieOffset: 0,
   );
 
   const UserGoal({
@@ -92,6 +98,7 @@ class UserProfileModel {
     required this.caloriePhase,
     required this.customCalorieTarget,
     required this.workoutEnabled,
+    required this.workoutDays,
     required this.mealRemindersEnabled,
     required this.isDarkMode,
     required this.waterRemindersEnabled,
@@ -114,6 +121,7 @@ class UserProfileModel {
   final CaloriePhase caloriePhase;
   final int customCalorieTarget;
   final bool workoutEnabled;
+  final List<int> workoutDays;
   final bool mealRemindersEnabled;
   final bool isDarkMode;
   final bool waterRemindersEnabled;
@@ -138,6 +146,7 @@ class UserProfileModel {
     CaloriePhase? caloriePhase,
     int? customCalorieTarget,
     bool? workoutEnabled,
+    List<int>? workoutDays,
     bool? mealRemindersEnabled,
     bool? isDarkMode,
     bool? waterRemindersEnabled,
@@ -160,6 +169,7 @@ class UserProfileModel {
       caloriePhase: caloriePhase ?? this.caloriePhase,
       customCalorieTarget: customCalorieTarget ?? this.customCalorieTarget,
       workoutEnabled: workoutEnabled ?? this.workoutEnabled,
+      workoutDays: workoutDays ?? this.workoutDays,
       mealRemindersEnabled: mealRemindersEnabled ?? this.mealRemindersEnabled,
       isDarkMode: isDarkMode ?? this.isDarkMode,
       waterRemindersEnabled:
@@ -187,6 +197,7 @@ class OnboardingInput {
     required this.firstMealHour,
     required this.firstMealMinute,
     required this.workoutEnabled,
+    this.workoutDays = const [1, 3, 5],
     required this.mealRemindersEnabled,
     required this.waterRemindersEnabled,
   });
@@ -200,6 +211,7 @@ class OnboardingInput {
   final int firstMealHour;
   final int firstMealMinute;
   final bool workoutEnabled;
+  final List<int> workoutDays;
   final bool mealRemindersEnabled;
   final bool waterRemindersEnabled;
 }

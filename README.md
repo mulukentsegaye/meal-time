@@ -19,9 +19,9 @@ Meal Time is designed as a general-purpose, product-ready nutrition and habit co
 ## Core Features
 
 ### 1. Guided 3-Step Onboarding (`OnboardingScreen`)
-1. **Measurements & Focus:** Captures height (`cm`), weight (`kg`) with live BMI feedback, and primary focus (`Steady Weight Gain`, `Build Muscle & Strength`, or `Consistent Daily Routine`).
-2. **Targets & Meal Cadence:** Computes tailored calorie and hydration suggestions from the user's stats (with quick presets + custom input), lets them pick `3–6` meals per day, and sets their first meal time.
-3. **Training & Alerts:** Lets users opt into the Mon/Wed/Fri beginner home workout or choose a meals-and-hydration-only setup, configure meal/water alerts, and preview their plan before building it.
+1. **Measurements & Focus:** Captures height (`cm`), weight (`kg`) with live BMI feedback, and primary focus (`Steady Weight Gain`, `Build Muscle & Strength`, `Consistent Daily Routine`, or `Custom Focus`).
+2. **Targets & Meal Cadence:** Computes tailored calorie and hydration suggestions from the user's stats (with quick presets + custom input), lets them pick `3–6` or a `Custom (1–8)` meal count, and sets their first meal time.
+3. **Training & Alerts:** Lets users opt into the home workout routine with preset (`M/W/F`, `T/T/S`, `Daily`) or custom weekday pills (`M T W T F S S`), or choose a meals-and-hydration-only setup, configure meal/water alerts, and preview their plan before building it.
 
 ### 2. Daily Meal Timeline & Calorie Ring (`Today`)
 - **Personalized Daily Schedule:** Generates daily meal logs from the user's saved meal templates, summing to their chosen daily calorie target.
@@ -39,8 +39,8 @@ Meal Time is designed as a general-purpose, product-ready nutrition and habit co
 - Automatically schedules and reschedules affected notification IDs whenever meal times, reminder toggles, additions, deletions, or water-window preferences change.
 - Includes a first-run Android 13+ (`POST_NOTIFICATIONS`) and exact-alarm (`SCHEDULE_EXACT_ALARM`) permission onboarding banner, plus **Send Test Notification** in Settings.
 
-### 5. Beginner Home Workout (Mon / Wed / Fri)
-- Surfaces a quick-start workout card on **Today** during Mondays, Wednesdays, and Fridays when enabled, alongside the full editable routine under **Routine → Workout (M/W/F)**.
+### 5. Customizable Home Workout
+- Surfaces a quick-start workout card on **Today** on the user's scheduled training days when enabled, alongside the full editable routine under **Routine → Workout**.
 - Pre-populated optional beginner routine (`Incline Chair Pushups`, `Knee Pushups`, `Chair-Tap Squats`, `Floor Glute Bridges`, `Chair Tricep Dips`, `Loaded Backpack Bicep Curls`) with per-set completion chips, exact rep logging, editable exercises, and a floating **60s / 90s Rest Timer** pill.
 
 ### 6. Progress, 30-Day Calorie Phases & Consistency (`Progress`)

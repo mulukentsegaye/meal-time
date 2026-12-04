@@ -249,7 +249,36 @@ abstract final class RoutinePlanBuilder {
   static List<({String title, String description, double ratio, int offsetMinutes})>
       _mealBlueprintsForCount(int count, UserGoal goal) {
     final surplusFocus = goal != UserGoal.consistency;
-    switch (count) {
+    final clamped = count.clamp(1, 8);
+    switch (clamped) {
+      case 1:
+        return [
+          (
+            title: 'Main Meal',
+            description: 'Complete nutrient-dense daily meal with protein, carbs & healthy fats',
+            ratio: 1.0,
+            offsetMinutes: 0,
+          ),
+        ];
+      case 2:
+        return [
+          (
+            title: 'First Meal',
+            description: surplusFocus
+                ? 'Hearty protein + whole grains + fruit & nut butter'
+                : 'Balanced plate with protein, complex carbs & fruit',
+            ratio: 0.48,
+            offsetMinutes: 0,
+          ),
+          (
+            title: 'Second Meal',
+            description: surplusFocus
+                ? 'Generous evening meal with protein, rice/potatoes & healthy fats'
+                : 'Satisfying evening plate with protein, carbs & vegetables',
+            ratio: 0.52,
+            offsetMinutes: 360,
+          ),
+        ];
       case 3:
         return [
           (
@@ -343,7 +372,7 @@ abstract final class RoutinePlanBuilder {
             offsetMinutes: 660,
           ),
         ];
-      default:
+      case 6:
         return [
           (
             title: 'Breakfast',
@@ -382,6 +411,31 @@ abstract final class RoutinePlanBuilder {
             offsetMinutes: 810,
           ),
         ];
+      default:
+        // 7 or 8 evenly spaced meals across an ~13.5 hour awake window.
+        final labels = [
+          'Breakfast',
+          'Morning Snack',
+          'Mid-Day Meal',
+          'Lunch',
+          'Afternoon Snack',
+          'Pre-Dinner Bite',
+          'Dinner',
+          'Pre-Sleep Snack',
+        ];
+        final stepMins = 810 ~/ (clamped - 1);
+        final ratio = 1.0 / clamped;
+        return List.generate(clamped, (i) {
+          final isMain = i == 0 || i == clamped ~/ 2 || i == clamped - 2;
+          return (
+            title: labels[i],
+            description: isMain
+                ? 'Balanced meal with protein, complex carbs & healthy fats'
+                : 'Light snack or shake to keep steady daily energy',
+            ratio: ratio,
+            offsetMinutes: i * stepMins,
+          );
+        });
     }
   }
 }

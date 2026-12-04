@@ -26,7 +26,7 @@ class AppDatabase extends _$AppDatabase {
   AppDatabase.forTesting(super.e);
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -43,6 +43,9 @@ class AppDatabase extends _$AppDatabase {
             await m.addColumn(userProfiles, userProfiles.workoutEnabled);
             await m.addColumn(userProfiles, userProfiles.mealRemindersEnabled);
             await m.addColumn(userProfiles, userProfiles.onboardingCompleted);
+          }
+          if (from < 3) {
+            await m.addColumn(userProfiles, userProfiles.workoutDays);
           }
         },
         beforeOpen: (details) async {

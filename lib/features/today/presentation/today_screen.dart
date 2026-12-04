@@ -40,8 +40,9 @@ class TodayScreen extends ConsumerWidget {
     final targetCalories = profile?.activeCalorieTarget ?? 0;
     final phase = profile?.caloriePhase ?? CaloriePhase.week4;
 
-    final isWorkoutDay =
-        TimeUtils.isWorkoutDay(now) && (profile?.workoutEnabled ?? false);
+    final workoutDays = profile?.workoutDays ?? TimeUtils.defaultWorkoutDays;
+    final isWorkoutDay = TimeUtils.isWorkoutDay(now, workoutDays: workoutDays) &&
+        (profile?.workoutEnabled ?? false);
     final totalSets =
         exercises.fold<int>(0, (sum, ex) => sum + ex.targetSets);
     final completedSets =
@@ -113,6 +114,8 @@ class TodayScreen extends ConsumerWidget {
                     completedSets: completedSets,
                     totalSets: totalSets,
                     exerciseCount: exercises.length,
+                    scheduleSummary:
+                        TimeUtils.formatWorkoutDaysSummary(workoutDays),
                     onStart: () {
                       Navigator.of(context).push(
                         MaterialPageRoute<void>(
@@ -225,12 +228,14 @@ class _WorkoutQuickStartCard extends StatelessWidget {
     required this.completedSets,
     required this.totalSets,
     required this.exerciseCount,
+    required this.scheduleSummary,
     required this.onStart,
   });
 
   final int completedSets;
   final int totalSets;
   final int exerciseCount;
+  final String scheduleSummary;
   final VoidCallback onStart;
 
   @override
@@ -271,7 +276,7 @@ class _WorkoutQuickStartCard extends StatelessWidget {
                 Text(
                   allDone
                       ? 'Workout Complete'
-                      : 'Strength Day (Mon / Wed / Fri)',
+                      : 'Strength Day ($scheduleSummary)',
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),

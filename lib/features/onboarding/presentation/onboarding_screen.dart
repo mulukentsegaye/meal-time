@@ -39,6 +39,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
   late int _mealsPerDay;
   late TimeOfDay _firstMealTime;
   late bool _workoutEnabled;
+  late Set<int> _workoutDays;
   late bool _mealRemindersEnabled;
   late bool _waterRemindersEnabled;
   bool _submitting = false;
@@ -62,6 +63,8 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       minute: p?.firstMealMinute ?? 0,
     );
     _workoutEnabled = p?.workoutEnabled ?? true;
+    _workoutDays =
+        (p?.workoutDays ?? TimeUtils.defaultWorkoutDays).toSet();
     _mealRemindersEnabled = p?.mealRemindersEnabled ?? true;
     _waterRemindersEnabled = p?.waterRemindersEnabled ?? false;
 
@@ -148,6 +151,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       firstMealHour: _firstMealTime.hour,
       firstMealMinute: _firstMealTime.minute,
       workoutEnabled: _workoutEnabled,
+      workoutDays: _workoutDays.toList()..sort(),
       mealRemindersEnabled: _mealRemindersEnabled,
       waterRemindersEnabled: _waterRemindersEnabled,
     );
@@ -622,58 +626,44 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 ),
                 const SizedBox(height: 12),
                 Row(
-                  children: [3, 4, 5, 6].map((count) {
-                    final selected = _mealsPerDay == count;
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: count < 6 ? 8 : 0),
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () {
-                            HapticFeedback.selectionClick();
-                            setState(() => _mealsPerDay = count);
-                          },
-                          child: AnimatedContainer(
-                            duration: const Duration(milliseconds: 180),
-                            padding: const EdgeInsets.symmetric(vertical: 12),
-                            decoration: BoxDecoration(
-                              color: selected
-                                  ? semantic.completedSurface
-                                  : semantic.subtleFill,
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: selected
-                                    ? semantic.completedBorder
-                                    : semantic.border,
-                                width: selected ? 1.5 : 1,
-                              ),
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  '$count',
-                                  style: theme.textTheme.titleMedium?.copyWith(
-                                    fontWeight: FontWeight.w700,
-                                    color: selected
-                                        ? semantic.completedForeground
-                                        : theme.colorScheme.onSurface,
-                                  ),
-                                ),
-                                Text(
-                                  'meals',
-                                  style: theme.textTheme.labelSmall?.copyWith(
-                                    color: selected
-                                        ? semantic.completedForeground
-                                        : semantic.textSecondary,
-                                  ),
-                                ),
-                              ],
-                            ),
+                  children: [
+                    for (final count in [3, 4, 5, 6])
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.only(right: 6),
+                          child: _MealCountTile(
+                            topText: '$count',
+                            bottomText: 'meals',
+                            selected: _mealsPerDay == count,
+                            onTap: () {
+                              HapticFeedback.selectionClick();
+                              setState(() => _mealsPerDay = count);
+                            },
                           ),
                         ),
                       ),
-                    );
-                  }).toList(),
+                    Expanded(
+                      child: _MealCountTile(
+                        topText: ![3, 4, 5, 6].contains(_mealsPerDay)
+                            ? '$_mealsPerDay'
+                            : '1–8',
+                        bottomText: 'custom',
+                        selected: ![3, 4, 5, 6].contains(_mealsPerDay),
+                        onTap: () async {
+                          final picked = await _promptIntValue(
+                            title: 'Custom Meal Cadence',
+                            label: 'Meals per day (1–8)',
+                            initialValue: _mealsPerDay,
+                            min: 1,
+                            max: 8,
+                          );
+                          if (picked != null) {
+                            setState(() => _mealsPerDay = picked);
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
                 const SizedBox(height: 14),
                 InkWell(
@@ -772,7 +762,7 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
           const SizedBox(height: 10),
           _BinaryOptionCard(
             icon: Icons.fitness_center_rounded,
-            title: 'Include Mon / Wed / Fri Home Workout',
+            title: 'Include Home Strength Routine',
             subtitle:
                 '6 beginner bodyweight & backpack exercises with built-in 60s/90s rest timer.',
             selected: _workoutEnabled,
@@ -780,6 +770,131 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               HapticFeedback.selectionClick();
               setState(() => _workoutEnabled = true);
             },
+          ),
+          AnimatedCrossFade(
+            firstChild: const SizedBox.shrink(),
+            secondChild: Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: AppCard(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Text(
+                          'Workout Days',
+                          style: theme.textTheme.titleSmall?.copyWith(
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          TimeUtils.formatWorkoutDaysSummary(
+                            _workoutDays.toList(),
+                          ),
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: semantic.completedForeground,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 10),
+                    Wrap(
+                      spacing: 6,
+                      runSpacing: 6,
+                      children: [
+                        _ChoiceChipPill(
+                          label: 'M / W / F',
+                          selected: _matchesDays(const {1, 3, 5}),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _workoutDays = {1, 3, 5});
+                          },
+                        ),
+                        _ChoiceChipPill(
+                          label: 'T / T / S',
+                          selected: _matchesDays(const {2, 4, 6}),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() => _workoutDays = {2, 4, 6});
+                          },
+                        ),
+                        _ChoiceChipPill(
+                          label: 'Daily',
+                          selected: _workoutDays.length == 7,
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(
+                              () => _workoutDays = {1, 2, 3, 4, 5, 6, 7},
+                            );
+                          },
+                        ),
+                        _ChoiceChipPill(
+                          label: 'Custom',
+                          selected: !_matchesDays(const {1, 3, 5}) &&
+                              !_matchesDays(const {2, 4, 6}) &&
+                              _workoutDays.length != 7,
+                          onTap: () {},
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                      children: List.generate(7, (idx) {
+                        final day = idx + 1;
+                        final active = _workoutDays.contains(day);
+                        return InkWell(
+                          borderRadius: BorderRadius.circular(999),
+                          onTap: () {
+                            HapticFeedback.selectionClick();
+                            setState(() {
+                              if (active && _workoutDays.length > 1) {
+                                _workoutDays.remove(day);
+                              } else {
+                                _workoutDays.add(day);
+                              }
+                            });
+                          },
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            width: 36,
+                            height: 36,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(
+                              color: active
+                                  ? theme.colorScheme.primary
+                                  : semantic.subtleFill,
+                              shape: BoxShape.circle,
+                              border: Border.all(
+                                color: active
+                                    ? theme.colorScheme.primary
+                                    : semantic.border,
+                              ),
+                            ),
+                            child: Text(
+                              TimeUtils.weekdayLetter(day),
+                              style: theme.textTheme.labelMedium?.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: active
+                                    ? theme.colorScheme.onPrimary
+                                    : semantic.textSecondary,
+                              ),
+                            ),
+                          ),
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+            crossFadeState: _workoutEnabled
+                ? CrossFadeState.showSecond
+                : CrossFadeState.showFirst,
+            duration: const Duration(milliseconds: 220),
           ),
           const SizedBox(height: 10),
           _BinaryOptionCard(
@@ -886,7 +1001,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 _SummaryLine(
                   label: 'Training',
                   value: _workoutEnabled
-                      ? 'Mon / Wed / Fri Home Routine'
+                      ? TimeUtils.formatWorkoutDaysSummary(
+                          _workoutDays.toList(),
+                        )
                       : 'Nutrition & Hydration focus',
                 ),
               ],
@@ -896,6 +1013,9 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
       ),
     );
   }
+
+  bool _matchesDays(Set<int> target) =>
+      _workoutDays.length == target.length && _workoutDays.containsAll(target);
 
   Future<int?> _promptIntValue({
     required String title,
@@ -969,6 +1089,7 @@ class _GoalOptionCard extends StatelessWidget {
       UserGoal.weightGain => Icons.trending_up_rounded,
       UserGoal.muscleBuild => Icons.fitness_center_rounded,
       UserGoal.consistency => Icons.schedule_rounded,
+      UserGoal.custom => Icons.tune_rounded,
     };
 
     return AppCard(
@@ -1174,6 +1295,65 @@ class _SummaryLine extends StatelessWidget {
           ),
         ),
       ],
+    );
+  }
+}
+
+class _MealCountTile extends StatelessWidget {
+  const _MealCountTile({
+    required this.topText,
+    required this.bottomText,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String topText;
+  final String bottomText;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    return InkWell(
+      borderRadius: BorderRadius.circular(12),
+      onTap: onTap,
+      child: AnimatedContainer(
+        duration: const Duration(milliseconds: 180),
+        padding: const EdgeInsets.symmetric(vertical: 11),
+        decoration: BoxDecoration(
+          color: selected ? semantic.completedSurface : semantic.subtleFill,
+          borderRadius: BorderRadius.circular(12),
+          border: Border.all(
+            color: selected ? semantic.completedBorder : semantic.border,
+            width: selected ? 1.5 : 1,
+          ),
+        ),
+        child: Column(
+          children: [
+            Text(
+              topText,
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: selected
+                    ? semantic.completedForeground
+                    : theme.colorScheme.onSurface,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            Text(
+              bottomText,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: selected
+                    ? semantic.completedForeground
+                    : semantic.textSecondary,
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 }

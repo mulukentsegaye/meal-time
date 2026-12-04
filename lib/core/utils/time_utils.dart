@@ -47,11 +47,61 @@ abstract final class TimeUtils {
     return '$minutes:$seconds';
   }
 
-  /// Returns true when [date] falls on Monday, Wednesday, or Friday.
-  static bool isWorkoutDay(DateTime date) {
-    return date.weekday == DateTime.monday ||
-        date.weekday == DateTime.wednesday ||
-        date.weekday == DateTime.friday;
+  static const List<int> defaultWorkoutDays = [
+    DateTime.monday,
+    DateTime.wednesday,
+    DateTime.friday,
+  ];
+
+  static const Map<int, String> _shortDayNames = {
+    DateTime.monday: 'Mon',
+    DateTime.tuesday: 'Tue',
+    DateTime.wednesday: 'Wed',
+    DateTime.thursday: 'Thu',
+    DateTime.friday: 'Fri',
+    DateTime.saturday: 'Sat',
+    DateTime.sunday: 'Sun',
+  };
+
+  static const Map<int, String> _dayLetters = {
+    DateTime.monday: 'M',
+    DateTime.tuesday: 'T',
+    DateTime.wednesday: 'W',
+    DateTime.thursday: 'T',
+    DateTime.friday: 'F',
+    DateTime.saturday: 'S',
+    DateTime.sunday: 'S',
+  };
+
+  static String weekdayShort(int weekday) => _shortDayNames[weekday] ?? '';
+
+  static String weekdayLetter(int weekday) => _dayLetters[weekday] ?? '';
+
+  static List<int> parseWorkoutDays(String raw) {
+    final parsed = raw
+        .split(',')
+        .map((e) => int.tryParse(e.trim()))
+        .whereType<int>()
+        .where((d) => d >= 1 && d <= 7)
+        .toSet()
+        .toList()
+      ..sort();
+    return parsed.isEmpty ? List<int>.from(defaultWorkoutDays) : parsed;
+  }
+
+  static String formatWorkoutDaysSummary(List<int> days) {
+    if (days.isEmpty) return 'Off';
+    final sorted = days.toSet().toList()..sort();
+    if (sorted.length == 7) return 'Every day';
+    return sorted.map(weekdayShort).join(' · ');
+  }
+
+  /// Returns true when [date] falls on one of the user's configured [workoutDays].
+  static bool isWorkoutDay(
+    DateTime date, {
+    List<int> workoutDays = defaultWorkoutDays,
+  }) {
+    return workoutDays.contains(date.weekday);
   }
 
   /// Calculates BMI from height in cm and weight in kg.

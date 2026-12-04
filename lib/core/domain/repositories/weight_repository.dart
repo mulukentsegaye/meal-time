@@ -23,6 +23,8 @@ abstract class WeightRepository {
 
   Future<void> setWorkoutEnabled(bool enabled);
 
+  Future<void> updateWorkoutDays(List<int> workoutDays);
+
   Future<void> updateCaloriePhase({
     required CaloriePhase phase,
     int? customCalories,

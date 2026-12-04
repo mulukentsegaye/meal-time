@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
+import 'package:meal_time/core/utils/time_utils.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
 import 'package:meal_time/features/onboarding/presentation/onboarding_screen.dart';
@@ -225,7 +226,7 @@ class SettingsScreen extends ConsumerWidget {
                     color: theme.colorScheme.primary,
                   ),
                   title: Text(
-                    'Mon / Wed / Fri Workout Card',
+                    'Workout Quick-Start Card',
                     style: theme.textTheme.titleSmall?.copyWith(
                       fontWeight: FontWeight.w600,
                     ),
@@ -242,6 +243,34 @@ class SettingsScreen extends ConsumerWidget {
                         .toggleWorkoutEnabled(value);
                   },
                 ),
+                if (profile?.workoutEnabled == true) ...[
+                  Divider(color: semantic.border),
+                  ListTile(
+                    contentPadding: EdgeInsets.zero,
+                    leading: Icon(
+                      Icons.calendar_month_outlined,
+                      color: theme.colorScheme.primary,
+                    ),
+                    title: Text(
+                      'Workout Schedule',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    subtitle: Text(
+                      TimeUtils.formatWorkoutDaysSummary(
+                        profile!.workoutDays,
+                      ),
+                      style: theme.textTheme.bodySmall,
+                    ),
+                    trailing: const Icon(Icons.chevron_right_rounded),
+                    onTap: () => _editWorkoutDays(
+                      context,
+                      ref,
+                      profile.workoutDays,
+                    ),
+                  ),
+                ],
               ],
             ),
           ),
@@ -377,6 +406,70 @@ class SettingsScreen extends ConsumerWidget {
 
     if (nextMl != null) {
       await ref.read(weightRepositoryProvider).updateWaterGoal(nextMl);
+    }
+  }
+
+  Future<void> _editWorkoutDays(
+    BuildContext context,
+    WidgetRef ref,
+    List<int> initialDays,
+  ) async {
+    final selected = initialDays.toSet();
+    final saved = await showDialog<List<int>>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setState) {
+          final theme = Theme.of(ctx);
+          final semantic = ctx.semanticColors;
+          return AlertDialog(
+            title: const Text('Workout Days'),
+            content: Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: List.generate(7, (idx) {
+                final day = idx + 1;
+                final active = selected.contains(day);
+                return FilterChip(
+                  label: Text(TimeUtils.weekdayShort(day)),
+                  selected: active,
+                  selectedColor: semantic.completedSurface,
+                  checkmarkColor: semantic.completedForeground,
+                  labelStyle: TextStyle(
+                    color: active
+                        ? semantic.completedForeground
+                        : theme.colorScheme.onSurface,
+                    fontWeight: FontWeight.w600,
+                  ),
+                  onSelected: (checked) {
+                    setState(() {
+                      if (!checked && selected.length > 1) {
+                        selected.remove(day);
+                      } else if (checked) {
+                        selected.add(day);
+                      }
+                    });
+                  },
+                );
+              }),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.of(ctx).pop(null),
+                child: const Text('Cancel'),
+              ),
+              FilledButton(
+                onPressed: () =>
+                    Navigator.of(ctx).pop(selected.toList()..sort()),
+                child: const Text('Save'),
+              ),
+            ],
+          );
+        },
+      ),
+    );
+
+    if (saved != null) {
+      await ref.read(weightRepositoryProvider).updateWorkoutDays(saved);
     }
   }
 }
