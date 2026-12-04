@@ -1,66 +1,53 @@
 # Meal Time
 
-A local-first, offline-capable Flutter mobile application (Android & iOS) for structured weight-gain meal scheduling, pre-meal hydration window management, beginner home strength workouts, and calm personal progress tracking.
+A local-first, offline-capable Flutter mobile application (Android & iOS) for personalized meal scheduling, pre-meal hydration window management, home strength workouts, and calm personal progress tracking.
 
 ---
 
 ## Overview & Design Philosophy
 
-Meal Time is built around a calm, low-cognitive-load interface designed for daily consistency:
+Meal Time is designed as a general-purpose, product-ready nutrition and habit companion with a calm, low-cognitive-load interface:
 
+- **Personalized From Launch:** Rather than forcing hardcoded personal defaults, a clean **3-step onboarding flow** asks for the user's height, weight, primary goal, daily calorie & water targets, meal cadence (`3–6 meals/day`), first meal time, and workout/reminder preferences, then generates a tailored daily plan on-device.
 - **Minimalist Surfaces:** Soft silver-white light theme (`#F3F4F6` background, `#FFFFFF` cards with `1px` `#E5E7EB` borders and `16px` radius) and an optional deep-slate dark theme (`#0F172A` / `#1E293B` with `#334155` borders) toggleable in Settings.
 - **Emerald & Amber Semantic Signals:** Emerald (`#059669` light / `#10B981` dark) marks completed meals, workout sets, and safe hydration windows; soft amber (`#FFFBEB`) warns when a meal is within 30 minutes.
-- **Crisp Typography:** `Plus Jakarta Sans` (`google_fonts`) paired with tabular numerals (`FontFeature.tabularFigures()`) for calorie targets, timers, hydration volumes, and body weight.
-- **3-Tab Navigation:** Clean Material 3 `NavigationBar` divided into **Today**, **Routine**, and **Progress**, with **Settings** accessible from the top bar.
+- **Crisp Typography:** `Plus Jakarta Sans` (`google_fonts`) paired with tabular numerals (`FontFeature.tabularFigures()`) for calories, timers, hydration volumes, and body weight.
+- **3-Tab Navigation:** Material 3 `NavigationBar` divided into **Today**, **Routine**, and **Progress**, with **Settings** accessible from the top bar.
 
 ---
 
 ## Core Features
 
-### 1. Daily Meal Timeline & Calorie Ring (`Today`)
-- **First-Launch Seeded Routine (~2,900 kcal):** Automatically seeds 6 structured daily meals and generates each day's timeline from active templates:
+### 1. Guided 3-Step Onboarding (`OnboardingScreen`)
+1. **Measurements & Focus:** Captures height (`cm`), weight (`kg`) with live BMI feedback, and primary focus (`Steady Weight Gain`, `Build Muscle & Strength`, or `Consistent Daily Routine`).
+2. **Targets & Meal Cadence:** Computes tailored calorie and hydration suggestions from the user's stats (with quick presets + custom input), lets them pick `3–6` meals per day, and sets their first meal time.
+3. **Training & Alerts:** Lets users opt into the Mon/Wed/Fri beginner home workout or choose a meals-and-hydration-only setup, configure meal/water alerts, and preview their plan before building it.
 
-| Time | Meal | Target Calories | Default Description |
-| :--- | :--- | :---: | :--- |
-| 08:00 AM | Breakfast (Cafe + Dorm) | ~650 kcal | Bread with firfir + 1 banana + 1 slice bread & 2 tbsp peanut butter |
-| 10:30 AM | Morning Snack | ~350 kcal | 2 boiled/fried eggs + 1 slice bread (or potato sandwich) |
-| 01:00 PM | Lunch (Cafe) | ~550 kcal | Injera with shiro, misir, or ater (prioritize thick wot) |
-| 04:00 PM | Afternoon Snack | ~500 kcal | 2 slices bread + 2 tbsp peanut butter + 1 banana |
-| 07:00 PM | Dinner | ~550 kcal | Cafe injera with wot (or rice/potatoes + 2 eggs) |
-| 09:30 PM | Pre-Sleep Snack | ~300 kcal | 1 slice bread + 1.5 tbsp peanut butter + 1 boiled egg (30–45 min before bed) |
+### 2. Daily Meal Timeline & Calorie Ring (`Today`)
+- **Personalized Daily Schedule:** Generates daily meal logs from the user's saved meal templates, summing to their chosen daily calorie target.
+- **Instant Check-Offs:** Tapping a meal card marks it completed with subtle haptic feedback and updates the animated daily calorie progress ring.
+- **Flexible Editing:** Editing or adding a meal offers **"Save for Today Only"** or **"Update Default for Every Day"**, plus time, calories, food description, reminder toggle, and soft deletion.
 
-- **Instant Check-Offs:** Tapping any meal card marks it completed with subtle haptic feedback and animates the top daily calorie progress ring.
-- **Flexible Editing:** Editing or adding a meal lets you choose **"Save for Today Only"** or **"Update Default for Every Day"**, adjust title, time, calories, food description, and reminder toggle, or remove meals cleanly.
+### 3. Smart Water-Window Tracker
+- **Live 30-Minute Pre-Meal Buffer:** Evaluates the next uncompleted meal on today's timeline every 15 seconds (and immediately on meal check-off):
+  - Within **30 minutes before** the next meal: shows an amber pill `"Hold water — meal in X min"`.
+  - Otherwise: shows an emerald pill `"Safe window to hydrate"`.
+- **Quick Logging & Safe Windows:** Log intake via `+250 ml`, `+500 ml`, undo mistakes, or expand the personalized hydration windows automatically spaced between meals against the user's daily hydration goal.
 
-### 2. Smart Water-Window Tracker (3,300 ml Daily Goal)
-- **Live 30-Minute Pre-Meal Buffer:** Evaluates the next uncompleted meal on today's timeline every 15 seconds (and immediately upon meal check-off):
-  - Within **30 minutes before** the next meal: displays an amber pill `"Hold water — meal in X min"`.
-  - Otherwise: displays an emerald pill `"Safe window to hydrate"`.
-- **Quick Logging & Expandable Windows:** Log water in one tap via `+250 ml`, `+500 ml`, undo mistakes, or expand the 6 seeded hydration windows:
-  - `07:00 AM` (`500 ml`) · `09:00–10:00 AM` (`600 ml`) · `11:30 AM–12:30 PM` (`600 ml`)
-  - `02:00–03:30 PM` (`800 ml`) · `05:00–06:30 PM` (`500 ml`) · `08:00–09:00 PM` (`300 ml`)
-
-### 3. Offline Local Reminders (`NotificationService`)
-- Uses `flutter_local_notifications`, `timezone`, and `flutter_timezone` for timezone-aware daily repeating alerts without any server dependency.
+### 4. Offline Local Reminders (`NotificationService`)
+- Uses `flutter_local_notifications`, `timezone`, and `flutter_timezone` for timezone-aware daily repeating alerts with no backend dependency.
 - Automatically schedules and reschedules affected notification IDs whenever meal times, reminder toggles, additions, deletions, or water-window preferences change.
-- Includes a first-run Android 13+ (`POST_NOTIFICATIONS`) and exact-alarm (`SCHEDULE_EXACT_ALARM`) permission onboarding banner, plus a **Send Test Notification** button in Settings.
+- Includes a first-run Android 13+ (`POST_NOTIFICATIONS`) and exact-alarm (`SCHEDULE_EXACT_ALARM`) permission onboarding banner, plus **Send Test Notification** in Settings.
 
-### 4. Beginner Home Workout (Mon / Wed / Fri)
-- Surfaces a quick-start workout card on the **Today** tab on Mondays, Wednesdays, and Fridays, alongside the full editable plan under **Routine → Workout (M/W/F)**.
-- Pre-populated bodyweight + backpack routine:
-  - **Incline Chair Pushups:** 3 sets × 6–8 reps
-  - **Knee Pushups:** 2 sets × 5–8 reps
-  - **Chair-Tap Squats:** 3 sets × 10–12 reps
-  - **Floor Glute Bridges:** 3 sets × 12 reps
-  - **Chair Tricep Dips:** 2 sets × 6–8 reps
-  - **Loaded Backpack Bicep Curls:** 3 sets × 10 reps/arm
-- Supports checking off individual sets, logging exact reps per set, adding/editing/removing exercises, and triggering a floating **60s / 90s Rest Timer** pill.
+### 5. Beginner Home Workout (Mon / Wed / Fri)
+- Surfaces a quick-start workout card on **Today** during Mondays, Wednesdays, and Fridays when enabled, alongside the full editable routine under **Routine → Workout (M/W/F)**.
+- Pre-populated optional beginner routine (`Incline Chair Pushups`, `Knee Pushups`, `Chair-Tap Squats`, `Floor Glute Bridges`, `Chair Tricep Dips`, `Loaded Backpack Bicep Curls`) with per-set completion chips, exact rep logging, editable exercises, and a floating **60s / 90s Rest Timer** pill.
 
-### 5. Progress, 30-Day Calorie Phases & Consistency (`Progress`)
-- **Baseline & Live BMI:** Pre-populated with `185 cm` height and `53.0 kg` starting weight (editable), computing live BMI (`15.5` at baseline) and delta from starting weight.
-- **Weekly Weigh-In Chart:** Log dated weigh-ins (with optional notes) plotted on an interactive `fl_chart` line graph.
-- **30-Day Calorie Phase Selector:** Switch seamlessly between `Week 1 (2,300 kcal)`, `Week 2 (2,650 kcal)`, `Week 3 (2,850 kcal)`, `Week 4 (2,900 kcal)`, or a **Custom** target.
-- **Consistency Strip & Streak:** 7-day completion dot strip and personal consistency streak (4+ meals or ≥75% of the day's meal plan completed).
+### 6. Progress, 30-Day Calorie Phases & Consistency (`Progress`)
+- **Baseline & Live BMI:** Displays current weight, delta from starting weight, height, and live BMI (`Edit Stats` anytime).
+- **Weekly Weigh-In Chart:** Log dated weigh-ins plotted on an interactive `fl_chart` line graph.
+- **30-Day Calorie Phase Selector:** Switch between progressive phases anchored to the user's target (`Week 1` 80% → `Week 2` 90% → `Week 3` 96% → `Week 4` 100%) or set a `Custom` kcal target.
+- **Consistency Strip & Streak:** 7-day completion dot strip and personal consistency streak (≥75% of the day's meal plan completed).
 
 ---
 
@@ -74,24 +61,25 @@ lib/
 ├── core/
 │   ├── data/repositories/       # Drift implementations (DriftMealRepository, etc.)
 │   ├── database/
-│   │   ├── app_database.dart    # Drift database & migration lifecycle
+│   │   ├── app_database.dart    # Drift database & schema v2 migrations
 │   │   ├── app_database.g.dart  # Generated Drift code
-│   │   ├── seed_data.dart       # First-launch seeders & default reset definitions
 │   │   └── tables/              # SyncColumnsMixin + feature Drift tables
 │   ├── domain/
-│   │   ├── models/              # Immutable domain entities
-│   │   └── repositories/        # Abstract Meal, Hydration, Workout & Weight repositories
+│   │   ├── models/              # Immutable domain entities & OnboardingInput
+│   │   ├── repositories/        # Abstract Meal, Hydration, Workout & Weight repositories
+│   │   └── services/            # RoutinePlanBuilder (personalized schedule generator)
 │   ├── providers/               # Riverpod 3 providers, live clock, rest timer & coordinator
 │   ├── services/                # NotificationService & LocalNotificationService
 │   ├── theme/                   # Material 3 light/dark themes & semantic extensions
 │   ├── utils/                   # Date/time formatting, workout day & BMI helpers
 │   └── widgets/                 # Shared AppCard, StatusPill, and RestTimerPill
 └── features/
+    ├── onboarding/              # OnboardingScreen (3-step personalized setup)
     ├── today/                   # TodayScreen, CalorieRingCard, HydrationBanner, MealEditorSheet
     ├── plan/                    # RoutineScreen (Meal templates & hydration window settings)
     ├── workout/                 # WorkoutPlanView, WorkoutSessionScreen, ExerciseEditorSheet
     ├── progress/                # ProgressScreen, WeightChartCard, CaloriePhaseCard, ConsistencyCard
-    └── settings/                # SettingsScreen (Theme, permissions, test alert, reset defaults)
+    └── settings/                # SettingsScreen (Theme, alerts, water goal, workout toggle, redo setup)
 ```
 
 ### Sync-Ready Database Columns
@@ -154,5 +142,6 @@ flutter run
 
 The test suite in `test/widget_test.dart` runs against an isolated in-memory Drift SQLite database (`NativeDatabase.memory()`) and a `FakeNotificationService`, covering:
 - BMI computation and 30-minute pre-meal water buffer transitions
+- `RoutinePlanBuilder` personalized calorie, meal timing, and safe hydration window generation
 - `"Save for Today Only"` vs. `"Update Default for Every Day"` persistence and soft-delete metadata (`isDeleted`, `isSynced`)
-- First-launch seeding totals (6 meals / 2,900 kcal, 6 water windows / 3,300 ml, 6 workout exercises) and 3-tab navigation flow
+- Fresh-launch 3-step onboarding flow generating the personalized **Today**, **Routine**, and **Progress** screens

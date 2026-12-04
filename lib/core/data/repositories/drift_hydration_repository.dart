@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:meal_time/core/database/app_database.dart';
-import 'package:meal_time/core/database/seed_data.dart';
 import 'package:meal_time/core/domain/models/hydration_models.dart';
 import 'package:meal_time/core/domain/repositories/hydration_repository.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 import 'package:uuid/uuid.dart';
 
 class DriftHydrationRepository implements HydrationRepository {
@@ -101,7 +101,7 @@ class DriftHydrationRepository implements HydrationRepository {
   }
 
   @override
-  Future<void> resetWindowsToDefaults() async {
+  Future<void> replaceWindows(List<PlannedHydrationWindowSpec> specs) async {
     final now = DateTime.now();
     await _db.transaction(() async {
       await (_db.update(_db.hydrationWindows)
@@ -113,7 +113,28 @@ class DriftHydrationRepository implements HydrationRepository {
           isSynced: const Value(false),
         ),
       );
-      await SeedData.insertDefaultHydrationWindows(_db);
+      await _db.batch((batch) {
+        for (var i = 0; i < specs.length; i++) {
+          final w = specs[i];
+          batch.insert(
+            _db.hydrationWindows,
+            HydrationWindowsCompanion.insert(
+              id: _uuid.v4(),
+              createdAt: now,
+              updatedAt: now,
+              label: w.label,
+              startHour: w.startHour,
+              startMinute: w.startMinute,
+              endHour: w.endHour,
+              endMinute: w.endMinute,
+              targetMl: w.targetMl,
+              reminderEnabled: const Value(true),
+              notificationId: w.notificationId,
+              sortOrder: Value(i),
+            ),
+          );
+        }
+      });
     });
   }
 

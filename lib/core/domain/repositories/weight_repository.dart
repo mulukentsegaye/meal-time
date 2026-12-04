@@ -1,16 +1,27 @@
 import 'package:meal_time/core/domain/models/progress_models.dart';
 
-/// Abstract contract for weight logs, profile stats, 30-day calorie phases,
-/// consistency tracking, and app preferences.
+/// Abstract contract for weight logs, user onboarding/profile stats,
+/// 30-day calorie phases, consistency tracking, and app preferences.
 abstract class WeightRepository {
-  Stream<UserProfileModel> watchProfile();
+  Stream<UserProfileModel?> watchProfile();
 
-  Future<UserProfileModel> getProfile();
+  Future<UserProfileModel?> getProfile();
+
+  Future<UserProfileModel> completeOnboarding(
+    OnboardingInput input, {
+    required String todayDateKey,
+  });
+
+  Future<void> reopenOnboarding();
 
   Future<void> updateProfileStats({
     required double heightCm,
     required double startingWeightKg,
   });
+
+  Future<void> updateWaterGoal(int dailyWaterGoalMl);
+
+  Future<void> setWorkoutEnabled(bool enabled);
 
   Future<void> updateCaloriePhase({
     required CaloriePhase phase,

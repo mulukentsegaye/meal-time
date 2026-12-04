@@ -4530,8 +4530,7 @@ class $UserProfilesTable extends UserProfiles
     aliasedName,
     false,
     type: DriftSqlType.double,
-    requiredDuringInsert: false,
-    defaultValue: const Constant(185.0),
+    requiredDuringInsert: true,
   );
   static const VerificationMeta _startingWeightKgMeta = const VerificationMeta(
     'startingWeightKg',
@@ -4542,8 +4541,67 @@ class $UserProfilesTable extends UserProfiles
     aliasedName,
     false,
     type: DriftSqlType.double,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _goalTypeMeta = const VerificationMeta(
+    'goalType',
+  );
+  @override
+  late final GeneratedColumn<String> goalType = GeneratedColumn<String>(
+    'goal_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
     requiredDuringInsert: false,
-    defaultValue: const Constant(53.0),
+    defaultValue: const Constant('gain'),
+  );
+  static const VerificationMeta _dailyWaterGoalMlMeta = const VerificationMeta(
+    'dailyWaterGoalMl',
+  );
+  @override
+  late final GeneratedColumn<int> dailyWaterGoalMl = GeneratedColumn<int>(
+    'daily_water_goal_ml',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(2500),
+  );
+  static const VerificationMeta _firstMealHourMeta = const VerificationMeta(
+    'firstMealHour',
+  );
+  @override
+  late final GeneratedColumn<int> firstMealHour = GeneratedColumn<int>(
+    'first_meal_hour',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(8),
+  );
+  static const VerificationMeta _firstMealMinuteMeta = const VerificationMeta(
+    'firstMealMinute',
+  );
+  @override
+  late final GeneratedColumn<int> firstMealMinute = GeneratedColumn<int>(
+    'first_meal_minute',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(0),
+  );
+  static const VerificationMeta _mealsPerDayMeta = const VerificationMeta(
+    'mealsPerDay',
+  );
+  @override
+  late final GeneratedColumn<int> mealsPerDay = GeneratedColumn<int>(
+    'meals_per_day',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(4),
   );
   static const VerificationMeta _caloriePhaseMeta = const VerificationMeta(
     'caloriePhase',
@@ -4565,8 +4623,36 @@ class $UserProfilesTable extends UserProfiles
     aliasedName,
     false,
     type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _workoutEnabledMeta = const VerificationMeta(
+    'workoutEnabled',
+  );
+  @override
+  late final GeneratedColumn<bool> workoutEnabled = GeneratedColumn<bool>(
+    'workout_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
     requiredDuringInsert: false,
-    defaultValue: const Constant(2900),
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("workout_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
+  );
+  static const VerificationMeta _mealRemindersEnabledMeta =
+      const VerificationMeta('mealRemindersEnabled');
+  @override
+  late final GeneratedColumn<bool> mealRemindersEnabled = GeneratedColumn<bool>(
+    'meal_reminders_enabled',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("meal_reminders_enabled" IN (0, 1))',
+    ),
+    defaultValue: const Constant(true),
   );
   static const VerificationMeta _isDarkModeMeta = const VerificationMeta(
     'isDarkMode',
@@ -4613,6 +4699,20 @@ class $UserProfilesTable extends UserProfiles
         ),
         defaultValue: const Constant(false),
       );
+  static const VerificationMeta _onboardingCompletedMeta =
+      const VerificationMeta('onboardingCompleted');
+  @override
+  late final GeneratedColumn<bool> onboardingCompleted = GeneratedColumn<bool>(
+    'onboarding_completed',
+    aliasedName,
+    false,
+    type: DriftSqlType.bool,
+    requiredDuringInsert: false,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'CHECK ("onboarding_completed" IN (0, 1))',
+    ),
+    defaultValue: const Constant(false),
+  );
   @override
   List<GeneratedColumn> get $columns => [
     id,
@@ -4622,11 +4722,19 @@ class $UserProfilesTable extends UserProfiles
     isSynced,
     heightCm,
     startingWeightKg,
+    goalType,
+    dailyWaterGoalMl,
+    firstMealHour,
+    firstMealMinute,
+    mealsPerDay,
     caloriePhase,
     customCalorieTarget,
+    workoutEnabled,
+    mealRemindersEnabled,
     isDarkMode,
     waterRemindersEnabled,
     permissionBannerDismissed,
+    onboardingCompleted,
   ];
   @override
   String get aliasedName => _alias ?? actualTableName;
@@ -4678,6 +4786,8 @@ class $UserProfilesTable extends UserProfiles
         _heightCmMeta,
         heightCm.isAcceptableOrUnknown(data['height_cm']!, _heightCmMeta),
       );
+    } else if (isInserting) {
+      context.missing(_heightCmMeta);
     }
     if (data.containsKey('starting_weight_kg')) {
       context.handle(
@@ -4685,6 +4795,50 @@ class $UserProfilesTable extends UserProfiles
         startingWeightKg.isAcceptableOrUnknown(
           data['starting_weight_kg']!,
           _startingWeightKgMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_startingWeightKgMeta);
+    }
+    if (data.containsKey('goal_type')) {
+      context.handle(
+        _goalTypeMeta,
+        goalType.isAcceptableOrUnknown(data['goal_type']!, _goalTypeMeta),
+      );
+    }
+    if (data.containsKey('daily_water_goal_ml')) {
+      context.handle(
+        _dailyWaterGoalMlMeta,
+        dailyWaterGoalMl.isAcceptableOrUnknown(
+          data['daily_water_goal_ml']!,
+          _dailyWaterGoalMlMeta,
+        ),
+      );
+    }
+    if (data.containsKey('first_meal_hour')) {
+      context.handle(
+        _firstMealHourMeta,
+        firstMealHour.isAcceptableOrUnknown(
+          data['first_meal_hour']!,
+          _firstMealHourMeta,
+        ),
+      );
+    }
+    if (data.containsKey('first_meal_minute')) {
+      context.handle(
+        _firstMealMinuteMeta,
+        firstMealMinute.isAcceptableOrUnknown(
+          data['first_meal_minute']!,
+          _firstMealMinuteMeta,
+        ),
+      );
+    }
+    if (data.containsKey('meals_per_day')) {
+      context.handle(
+        _mealsPerDayMeta,
+        mealsPerDay.isAcceptableOrUnknown(
+          data['meals_per_day']!,
+          _mealsPerDayMeta,
         ),
       );
     }
@@ -4703,6 +4857,26 @@ class $UserProfilesTable extends UserProfiles
         customCalorieTarget.isAcceptableOrUnknown(
           data['custom_calorie_target']!,
           _customCalorieTargetMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_customCalorieTargetMeta);
+    }
+    if (data.containsKey('workout_enabled')) {
+      context.handle(
+        _workoutEnabledMeta,
+        workoutEnabled.isAcceptableOrUnknown(
+          data['workout_enabled']!,
+          _workoutEnabledMeta,
+        ),
+      );
+    }
+    if (data.containsKey('meal_reminders_enabled')) {
+      context.handle(
+        _mealRemindersEnabledMeta,
+        mealRemindersEnabled.isAcceptableOrUnknown(
+          data['meal_reminders_enabled']!,
+          _mealRemindersEnabledMeta,
         ),
       );
     }
@@ -4730,6 +4904,15 @@ class $UserProfilesTable extends UserProfiles
         permissionBannerDismissed.isAcceptableOrUnknown(
           data['permission_banner_dismissed']!,
           _permissionBannerDismissedMeta,
+        ),
+      );
+    }
+    if (data.containsKey('onboarding_completed')) {
+      context.handle(
+        _onboardingCompletedMeta,
+        onboardingCompleted.isAcceptableOrUnknown(
+          data['onboarding_completed']!,
+          _onboardingCompletedMeta,
         ),
       );
     }
@@ -4770,6 +4953,26 @@ class $UserProfilesTable extends UserProfiles
         DriftSqlType.double,
         data['${effectivePrefix}starting_weight_kg'],
       )!,
+      goalType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}goal_type'],
+      )!,
+      dailyWaterGoalMl: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}daily_water_goal_ml'],
+      )!,
+      firstMealHour: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}first_meal_hour'],
+      )!,
+      firstMealMinute: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}first_meal_minute'],
+      )!,
+      mealsPerDay: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}meals_per_day'],
+      )!,
       caloriePhase: attachedDatabase.typeMapping.read(
         DriftSqlType.string,
         data['${effectivePrefix}calorie_phase'],
@@ -4777,6 +4980,14 @@ class $UserProfilesTable extends UserProfiles
       customCalorieTarget: attachedDatabase.typeMapping.read(
         DriftSqlType.int,
         data['${effectivePrefix}custom_calorie_target'],
+      )!,
+      workoutEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}workout_enabled'],
+      )!,
+      mealRemindersEnabled: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}meal_reminders_enabled'],
       )!,
       isDarkMode: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
@@ -4789,6 +5000,10 @@ class $UserProfilesTable extends UserProfiles
       permissionBannerDismissed: attachedDatabase.typeMapping.read(
         DriftSqlType.bool,
         data['${effectivePrefix}permission_banner_dismissed'],
+      )!,
+      onboardingCompleted: attachedDatabase.typeMapping.read(
+        DriftSqlType.bool,
+        data['${effectivePrefix}onboarding_completed'],
       )!,
     );
   }
@@ -4807,11 +5022,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
   final bool isSynced;
   final double heightCm;
   final double startingWeightKg;
+  final String goalType;
+  final int dailyWaterGoalMl;
+  final int firstMealHour;
+  final int firstMealMinute;
+  final int mealsPerDay;
   final String caloriePhase;
   final int customCalorieTarget;
+  final bool workoutEnabled;
+  final bool mealRemindersEnabled;
   final bool isDarkMode;
   final bool waterRemindersEnabled;
   final bool permissionBannerDismissed;
+  final bool onboardingCompleted;
   const UserProfileRow({
     required this.id,
     required this.createdAt,
@@ -4820,11 +5043,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     required this.isSynced,
     required this.heightCm,
     required this.startingWeightKg,
+    required this.goalType,
+    required this.dailyWaterGoalMl,
+    required this.firstMealHour,
+    required this.firstMealMinute,
+    required this.mealsPerDay,
     required this.caloriePhase,
     required this.customCalorieTarget,
+    required this.workoutEnabled,
+    required this.mealRemindersEnabled,
     required this.isDarkMode,
     required this.waterRemindersEnabled,
     required this.permissionBannerDismissed,
+    required this.onboardingCompleted,
   });
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -4836,13 +5067,21 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     map['is_synced'] = Variable<bool>(isSynced);
     map['height_cm'] = Variable<double>(heightCm);
     map['starting_weight_kg'] = Variable<double>(startingWeightKg);
+    map['goal_type'] = Variable<String>(goalType);
+    map['daily_water_goal_ml'] = Variable<int>(dailyWaterGoalMl);
+    map['first_meal_hour'] = Variable<int>(firstMealHour);
+    map['first_meal_minute'] = Variable<int>(firstMealMinute);
+    map['meals_per_day'] = Variable<int>(mealsPerDay);
     map['calorie_phase'] = Variable<String>(caloriePhase);
     map['custom_calorie_target'] = Variable<int>(customCalorieTarget);
+    map['workout_enabled'] = Variable<bool>(workoutEnabled);
+    map['meal_reminders_enabled'] = Variable<bool>(mealRemindersEnabled);
     map['is_dark_mode'] = Variable<bool>(isDarkMode);
     map['water_reminders_enabled'] = Variable<bool>(waterRemindersEnabled);
     map['permission_banner_dismissed'] = Variable<bool>(
       permissionBannerDismissed,
     );
+    map['onboarding_completed'] = Variable<bool>(onboardingCompleted);
     return map;
   }
 
@@ -4855,11 +5094,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       isSynced: Value(isSynced),
       heightCm: Value(heightCm),
       startingWeightKg: Value(startingWeightKg),
+      goalType: Value(goalType),
+      dailyWaterGoalMl: Value(dailyWaterGoalMl),
+      firstMealHour: Value(firstMealHour),
+      firstMealMinute: Value(firstMealMinute),
+      mealsPerDay: Value(mealsPerDay),
       caloriePhase: Value(caloriePhase),
       customCalorieTarget: Value(customCalorieTarget),
+      workoutEnabled: Value(workoutEnabled),
+      mealRemindersEnabled: Value(mealRemindersEnabled),
       isDarkMode: Value(isDarkMode),
       waterRemindersEnabled: Value(waterRemindersEnabled),
       permissionBannerDismissed: Value(permissionBannerDismissed),
+      onboardingCompleted: Value(onboardingCompleted),
     );
   }
 
@@ -4876,9 +5123,18 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       isSynced: serializer.fromJson<bool>(json['isSynced']),
       heightCm: serializer.fromJson<double>(json['heightCm']),
       startingWeightKg: serializer.fromJson<double>(json['startingWeightKg']),
+      goalType: serializer.fromJson<String>(json['goalType']),
+      dailyWaterGoalMl: serializer.fromJson<int>(json['dailyWaterGoalMl']),
+      firstMealHour: serializer.fromJson<int>(json['firstMealHour']),
+      firstMealMinute: serializer.fromJson<int>(json['firstMealMinute']),
+      mealsPerDay: serializer.fromJson<int>(json['mealsPerDay']),
       caloriePhase: serializer.fromJson<String>(json['caloriePhase']),
       customCalorieTarget: serializer.fromJson<int>(
         json['customCalorieTarget'],
+      ),
+      workoutEnabled: serializer.fromJson<bool>(json['workoutEnabled']),
+      mealRemindersEnabled: serializer.fromJson<bool>(
+        json['mealRemindersEnabled'],
       ),
       isDarkMode: serializer.fromJson<bool>(json['isDarkMode']),
       waterRemindersEnabled: serializer.fromJson<bool>(
@@ -4886,6 +5142,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       ),
       permissionBannerDismissed: serializer.fromJson<bool>(
         json['permissionBannerDismissed'],
+      ),
+      onboardingCompleted: serializer.fromJson<bool>(
+        json['onboardingCompleted'],
       ),
     );
   }
@@ -4900,13 +5159,21 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       'isSynced': serializer.toJson<bool>(isSynced),
       'heightCm': serializer.toJson<double>(heightCm),
       'startingWeightKg': serializer.toJson<double>(startingWeightKg),
+      'goalType': serializer.toJson<String>(goalType),
+      'dailyWaterGoalMl': serializer.toJson<int>(dailyWaterGoalMl),
+      'firstMealHour': serializer.toJson<int>(firstMealHour),
+      'firstMealMinute': serializer.toJson<int>(firstMealMinute),
+      'mealsPerDay': serializer.toJson<int>(mealsPerDay),
       'caloriePhase': serializer.toJson<String>(caloriePhase),
       'customCalorieTarget': serializer.toJson<int>(customCalorieTarget),
+      'workoutEnabled': serializer.toJson<bool>(workoutEnabled),
+      'mealRemindersEnabled': serializer.toJson<bool>(mealRemindersEnabled),
       'isDarkMode': serializer.toJson<bool>(isDarkMode),
       'waterRemindersEnabled': serializer.toJson<bool>(waterRemindersEnabled),
       'permissionBannerDismissed': serializer.toJson<bool>(
         permissionBannerDismissed,
       ),
+      'onboardingCompleted': serializer.toJson<bool>(onboardingCompleted),
     };
   }
 
@@ -4918,11 +5185,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     bool? isSynced,
     double? heightCm,
     double? startingWeightKg,
+    String? goalType,
+    int? dailyWaterGoalMl,
+    int? firstMealHour,
+    int? firstMealMinute,
+    int? mealsPerDay,
     String? caloriePhase,
     int? customCalorieTarget,
+    bool? workoutEnabled,
+    bool? mealRemindersEnabled,
     bool? isDarkMode,
     bool? waterRemindersEnabled,
     bool? permissionBannerDismissed,
+    bool? onboardingCompleted,
   }) => UserProfileRow(
     id: id ?? this.id,
     createdAt: createdAt ?? this.createdAt,
@@ -4931,12 +5206,20 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     isSynced: isSynced ?? this.isSynced,
     heightCm: heightCm ?? this.heightCm,
     startingWeightKg: startingWeightKg ?? this.startingWeightKg,
+    goalType: goalType ?? this.goalType,
+    dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
+    firstMealHour: firstMealHour ?? this.firstMealHour,
+    firstMealMinute: firstMealMinute ?? this.firstMealMinute,
+    mealsPerDay: mealsPerDay ?? this.mealsPerDay,
     caloriePhase: caloriePhase ?? this.caloriePhase,
     customCalorieTarget: customCalorieTarget ?? this.customCalorieTarget,
+    workoutEnabled: workoutEnabled ?? this.workoutEnabled,
+    mealRemindersEnabled: mealRemindersEnabled ?? this.mealRemindersEnabled,
     isDarkMode: isDarkMode ?? this.isDarkMode,
     waterRemindersEnabled: waterRemindersEnabled ?? this.waterRemindersEnabled,
     permissionBannerDismissed:
         permissionBannerDismissed ?? this.permissionBannerDismissed,
+    onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
   );
   UserProfileRow copyWithCompanion(UserProfilesCompanion data) {
     return UserProfileRow(
@@ -4949,12 +5232,31 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       startingWeightKg: data.startingWeightKg.present
           ? data.startingWeightKg.value
           : this.startingWeightKg,
+      goalType: data.goalType.present ? data.goalType.value : this.goalType,
+      dailyWaterGoalMl: data.dailyWaterGoalMl.present
+          ? data.dailyWaterGoalMl.value
+          : this.dailyWaterGoalMl,
+      firstMealHour: data.firstMealHour.present
+          ? data.firstMealHour.value
+          : this.firstMealHour,
+      firstMealMinute: data.firstMealMinute.present
+          ? data.firstMealMinute.value
+          : this.firstMealMinute,
+      mealsPerDay: data.mealsPerDay.present
+          ? data.mealsPerDay.value
+          : this.mealsPerDay,
       caloriePhase: data.caloriePhase.present
           ? data.caloriePhase.value
           : this.caloriePhase,
       customCalorieTarget: data.customCalorieTarget.present
           ? data.customCalorieTarget.value
           : this.customCalorieTarget,
+      workoutEnabled: data.workoutEnabled.present
+          ? data.workoutEnabled.value
+          : this.workoutEnabled,
+      mealRemindersEnabled: data.mealRemindersEnabled.present
+          ? data.mealRemindersEnabled.value
+          : this.mealRemindersEnabled,
       isDarkMode: data.isDarkMode.present
           ? data.isDarkMode.value
           : this.isDarkMode,
@@ -4964,6 +5266,9 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
       permissionBannerDismissed: data.permissionBannerDismissed.present
           ? data.permissionBannerDismissed.value
           : this.permissionBannerDismissed,
+      onboardingCompleted: data.onboardingCompleted.present
+          ? data.onboardingCompleted.value
+          : this.onboardingCompleted,
     );
   }
 
@@ -4977,11 +5282,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           ..write('isSynced: $isSynced, ')
           ..write('heightCm: $heightCm, ')
           ..write('startingWeightKg: $startingWeightKg, ')
+          ..write('goalType: $goalType, ')
+          ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
+          ..write('firstMealHour: $firstMealHour, ')
+          ..write('firstMealMinute: $firstMealMinute, ')
+          ..write('mealsPerDay: $mealsPerDay, ')
           ..write('caloriePhase: $caloriePhase, ')
           ..write('customCalorieTarget: $customCalorieTarget, ')
+          ..write('workoutEnabled: $workoutEnabled, ')
+          ..write('mealRemindersEnabled: $mealRemindersEnabled, ')
           ..write('isDarkMode: $isDarkMode, ')
           ..write('waterRemindersEnabled: $waterRemindersEnabled, ')
-          ..write('permissionBannerDismissed: $permissionBannerDismissed')
+          ..write('permissionBannerDismissed: $permissionBannerDismissed, ')
+          ..write('onboardingCompleted: $onboardingCompleted')
           ..write(')'))
         .toString();
   }
@@ -4995,11 +5308,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
     isSynced,
     heightCm,
     startingWeightKg,
+    goalType,
+    dailyWaterGoalMl,
+    firstMealHour,
+    firstMealMinute,
+    mealsPerDay,
     caloriePhase,
     customCalorieTarget,
+    workoutEnabled,
+    mealRemindersEnabled,
     isDarkMode,
     waterRemindersEnabled,
     permissionBannerDismissed,
+    onboardingCompleted,
   );
   @override
   bool operator ==(Object other) =>
@@ -5012,11 +5333,19 @@ class UserProfileRow extends DataClass implements Insertable<UserProfileRow> {
           other.isSynced == this.isSynced &&
           other.heightCm == this.heightCm &&
           other.startingWeightKg == this.startingWeightKg &&
+          other.goalType == this.goalType &&
+          other.dailyWaterGoalMl == this.dailyWaterGoalMl &&
+          other.firstMealHour == this.firstMealHour &&
+          other.firstMealMinute == this.firstMealMinute &&
+          other.mealsPerDay == this.mealsPerDay &&
           other.caloriePhase == this.caloriePhase &&
           other.customCalorieTarget == this.customCalorieTarget &&
+          other.workoutEnabled == this.workoutEnabled &&
+          other.mealRemindersEnabled == this.mealRemindersEnabled &&
           other.isDarkMode == this.isDarkMode &&
           other.waterRemindersEnabled == this.waterRemindersEnabled &&
-          other.permissionBannerDismissed == this.permissionBannerDismissed);
+          other.permissionBannerDismissed == this.permissionBannerDismissed &&
+          other.onboardingCompleted == this.onboardingCompleted);
 }
 
 class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
@@ -5027,11 +5356,19 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
   final Value<bool> isSynced;
   final Value<double> heightCm;
   final Value<double> startingWeightKg;
+  final Value<String> goalType;
+  final Value<int> dailyWaterGoalMl;
+  final Value<int> firstMealHour;
+  final Value<int> firstMealMinute;
+  final Value<int> mealsPerDay;
   final Value<String> caloriePhase;
   final Value<int> customCalorieTarget;
+  final Value<bool> workoutEnabled;
+  final Value<bool> mealRemindersEnabled;
   final Value<bool> isDarkMode;
   final Value<bool> waterRemindersEnabled;
   final Value<bool> permissionBannerDismissed;
+  final Value<bool> onboardingCompleted;
   final Value<int> rowid;
   const UserProfilesCompanion({
     this.id = const Value.absent(),
@@ -5041,11 +5378,19 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     this.isSynced = const Value.absent(),
     this.heightCm = const Value.absent(),
     this.startingWeightKg = const Value.absent(),
+    this.goalType = const Value.absent(),
+    this.dailyWaterGoalMl = const Value.absent(),
+    this.firstMealHour = const Value.absent(),
+    this.firstMealMinute = const Value.absent(),
+    this.mealsPerDay = const Value.absent(),
     this.caloriePhase = const Value.absent(),
     this.customCalorieTarget = const Value.absent(),
+    this.workoutEnabled = const Value.absent(),
+    this.mealRemindersEnabled = const Value.absent(),
     this.isDarkMode = const Value.absent(),
     this.waterRemindersEnabled = const Value.absent(),
     this.permissionBannerDismissed = const Value.absent(),
+    this.onboardingCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
   UserProfilesCompanion.insert({
@@ -5054,17 +5399,28 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     required DateTime updatedAt,
     this.isDeleted = const Value.absent(),
     this.isSynced = const Value.absent(),
-    this.heightCm = const Value.absent(),
-    this.startingWeightKg = const Value.absent(),
+    required double heightCm,
+    required double startingWeightKg,
+    this.goalType = const Value.absent(),
+    this.dailyWaterGoalMl = const Value.absent(),
+    this.firstMealHour = const Value.absent(),
+    this.firstMealMinute = const Value.absent(),
+    this.mealsPerDay = const Value.absent(),
     this.caloriePhase = const Value.absent(),
-    this.customCalorieTarget = const Value.absent(),
+    required int customCalorieTarget,
+    this.workoutEnabled = const Value.absent(),
+    this.mealRemindersEnabled = const Value.absent(),
     this.isDarkMode = const Value.absent(),
     this.waterRemindersEnabled = const Value.absent(),
     this.permissionBannerDismissed = const Value.absent(),
+    this.onboardingCompleted = const Value.absent(),
     this.rowid = const Value.absent(),
   }) : id = Value(id),
        createdAt = Value(createdAt),
-       updatedAt = Value(updatedAt);
+       updatedAt = Value(updatedAt),
+       heightCm = Value(heightCm),
+       startingWeightKg = Value(startingWeightKg),
+       customCalorieTarget = Value(customCalorieTarget);
   static Insertable<UserProfileRow> custom({
     Expression<String>? id,
     Expression<DateTime>? createdAt,
@@ -5073,11 +5429,19 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Expression<bool>? isSynced,
     Expression<double>? heightCm,
     Expression<double>? startingWeightKg,
+    Expression<String>? goalType,
+    Expression<int>? dailyWaterGoalMl,
+    Expression<int>? firstMealHour,
+    Expression<int>? firstMealMinute,
+    Expression<int>? mealsPerDay,
     Expression<String>? caloriePhase,
     Expression<int>? customCalorieTarget,
+    Expression<bool>? workoutEnabled,
+    Expression<bool>? mealRemindersEnabled,
     Expression<bool>? isDarkMode,
     Expression<bool>? waterRemindersEnabled,
     Expression<bool>? permissionBannerDismissed,
+    Expression<bool>? onboardingCompleted,
     Expression<int>? rowid,
   }) {
     return RawValuesInsertable({
@@ -5088,14 +5452,24 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       if (isSynced != null) 'is_synced': isSynced,
       if (heightCm != null) 'height_cm': heightCm,
       if (startingWeightKg != null) 'starting_weight_kg': startingWeightKg,
+      if (goalType != null) 'goal_type': goalType,
+      if (dailyWaterGoalMl != null) 'daily_water_goal_ml': dailyWaterGoalMl,
+      if (firstMealHour != null) 'first_meal_hour': firstMealHour,
+      if (firstMealMinute != null) 'first_meal_minute': firstMealMinute,
+      if (mealsPerDay != null) 'meals_per_day': mealsPerDay,
       if (caloriePhase != null) 'calorie_phase': caloriePhase,
       if (customCalorieTarget != null)
         'custom_calorie_target': customCalorieTarget,
+      if (workoutEnabled != null) 'workout_enabled': workoutEnabled,
+      if (mealRemindersEnabled != null)
+        'meal_reminders_enabled': mealRemindersEnabled,
       if (isDarkMode != null) 'is_dark_mode': isDarkMode,
       if (waterRemindersEnabled != null)
         'water_reminders_enabled': waterRemindersEnabled,
       if (permissionBannerDismissed != null)
         'permission_banner_dismissed': permissionBannerDismissed,
+      if (onboardingCompleted != null)
+        'onboarding_completed': onboardingCompleted,
       if (rowid != null) 'rowid': rowid,
     });
   }
@@ -5108,11 +5482,19 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     Value<bool>? isSynced,
     Value<double>? heightCm,
     Value<double>? startingWeightKg,
+    Value<String>? goalType,
+    Value<int>? dailyWaterGoalMl,
+    Value<int>? firstMealHour,
+    Value<int>? firstMealMinute,
+    Value<int>? mealsPerDay,
     Value<String>? caloriePhase,
     Value<int>? customCalorieTarget,
+    Value<bool>? workoutEnabled,
+    Value<bool>? mealRemindersEnabled,
     Value<bool>? isDarkMode,
     Value<bool>? waterRemindersEnabled,
     Value<bool>? permissionBannerDismissed,
+    Value<bool>? onboardingCompleted,
     Value<int>? rowid,
   }) {
     return UserProfilesCompanion(
@@ -5123,13 +5505,21 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       isSynced: isSynced ?? this.isSynced,
       heightCm: heightCm ?? this.heightCm,
       startingWeightKg: startingWeightKg ?? this.startingWeightKg,
+      goalType: goalType ?? this.goalType,
+      dailyWaterGoalMl: dailyWaterGoalMl ?? this.dailyWaterGoalMl,
+      firstMealHour: firstMealHour ?? this.firstMealHour,
+      firstMealMinute: firstMealMinute ?? this.firstMealMinute,
+      mealsPerDay: mealsPerDay ?? this.mealsPerDay,
       caloriePhase: caloriePhase ?? this.caloriePhase,
       customCalorieTarget: customCalorieTarget ?? this.customCalorieTarget,
+      workoutEnabled: workoutEnabled ?? this.workoutEnabled,
+      mealRemindersEnabled: mealRemindersEnabled ?? this.mealRemindersEnabled,
       isDarkMode: isDarkMode ?? this.isDarkMode,
       waterRemindersEnabled:
           waterRemindersEnabled ?? this.waterRemindersEnabled,
       permissionBannerDismissed:
           permissionBannerDismissed ?? this.permissionBannerDismissed,
+      onboardingCompleted: onboardingCompleted ?? this.onboardingCompleted,
       rowid: rowid ?? this.rowid,
     );
   }
@@ -5158,11 +5548,34 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
     if (startingWeightKg.present) {
       map['starting_weight_kg'] = Variable<double>(startingWeightKg.value);
     }
+    if (goalType.present) {
+      map['goal_type'] = Variable<String>(goalType.value);
+    }
+    if (dailyWaterGoalMl.present) {
+      map['daily_water_goal_ml'] = Variable<int>(dailyWaterGoalMl.value);
+    }
+    if (firstMealHour.present) {
+      map['first_meal_hour'] = Variable<int>(firstMealHour.value);
+    }
+    if (firstMealMinute.present) {
+      map['first_meal_minute'] = Variable<int>(firstMealMinute.value);
+    }
+    if (mealsPerDay.present) {
+      map['meals_per_day'] = Variable<int>(mealsPerDay.value);
+    }
     if (caloriePhase.present) {
       map['calorie_phase'] = Variable<String>(caloriePhase.value);
     }
     if (customCalorieTarget.present) {
       map['custom_calorie_target'] = Variable<int>(customCalorieTarget.value);
+    }
+    if (workoutEnabled.present) {
+      map['workout_enabled'] = Variable<bool>(workoutEnabled.value);
+    }
+    if (mealRemindersEnabled.present) {
+      map['meal_reminders_enabled'] = Variable<bool>(
+        mealRemindersEnabled.value,
+      );
     }
     if (isDarkMode.present) {
       map['is_dark_mode'] = Variable<bool>(isDarkMode.value);
@@ -5176,6 +5589,9 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
       map['permission_banner_dismissed'] = Variable<bool>(
         permissionBannerDismissed.value,
       );
+    }
+    if (onboardingCompleted.present) {
+      map['onboarding_completed'] = Variable<bool>(onboardingCompleted.value);
     }
     if (rowid.present) {
       map['rowid'] = Variable<int>(rowid.value);
@@ -5193,11 +5609,19 @@ class UserProfilesCompanion extends UpdateCompanion<UserProfileRow> {
           ..write('isSynced: $isSynced, ')
           ..write('heightCm: $heightCm, ')
           ..write('startingWeightKg: $startingWeightKg, ')
+          ..write('goalType: $goalType, ')
+          ..write('dailyWaterGoalMl: $dailyWaterGoalMl, ')
+          ..write('firstMealHour: $firstMealHour, ')
+          ..write('firstMealMinute: $firstMealMinute, ')
+          ..write('mealsPerDay: $mealsPerDay, ')
           ..write('caloriePhase: $caloriePhase, ')
           ..write('customCalorieTarget: $customCalorieTarget, ')
+          ..write('workoutEnabled: $workoutEnabled, ')
+          ..write('mealRemindersEnabled: $mealRemindersEnabled, ')
           ..write('isDarkMode: $isDarkMode, ')
           ..write('waterRemindersEnabled: $waterRemindersEnabled, ')
           ..write('permissionBannerDismissed: $permissionBannerDismissed, ')
+          ..write('onboardingCompleted: $onboardingCompleted, ')
           ..write('rowid: $rowid')
           ..write(')'))
         .toString();
@@ -7947,13 +8371,21 @@ typedef $$UserProfilesTableCreateCompanionBuilder =
       required DateTime updatedAt,
       Value<bool> isDeleted,
       Value<bool> isSynced,
-      Value<double> heightCm,
-      Value<double> startingWeightKg,
+      required double heightCm,
+      required double startingWeightKg,
+      Value<String> goalType,
+      Value<int> dailyWaterGoalMl,
+      Value<int> firstMealHour,
+      Value<int> firstMealMinute,
+      Value<int> mealsPerDay,
       Value<String> caloriePhase,
-      Value<int> customCalorieTarget,
+      required int customCalorieTarget,
+      Value<bool> workoutEnabled,
+      Value<bool> mealRemindersEnabled,
       Value<bool> isDarkMode,
       Value<bool> waterRemindersEnabled,
       Value<bool> permissionBannerDismissed,
+      Value<bool> onboardingCompleted,
       Value<int> rowid,
     });
 typedef $$UserProfilesTableUpdateCompanionBuilder =
@@ -7965,11 +8397,19 @@ typedef $$UserProfilesTableUpdateCompanionBuilder =
       Value<bool> isSynced,
       Value<double> heightCm,
       Value<double> startingWeightKg,
+      Value<String> goalType,
+      Value<int> dailyWaterGoalMl,
+      Value<int> firstMealHour,
+      Value<int> firstMealMinute,
+      Value<int> mealsPerDay,
       Value<String> caloriePhase,
       Value<int> customCalorieTarget,
+      Value<bool> workoutEnabled,
+      Value<bool> mealRemindersEnabled,
       Value<bool> isDarkMode,
       Value<bool> waterRemindersEnabled,
       Value<bool> permissionBannerDismissed,
+      Value<bool> onboardingCompleted,
       Value<int> rowid,
     });
 
@@ -8017,6 +8457,31 @@ class $$UserProfilesTableFilterComposer
     builder: (column) => ColumnFilters(column),
   );
 
+  ColumnFilters<String> get goalType => $composableBuilder(
+    column: $table.goalType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get firstMealHour => $composableBuilder(
+    column: $table.firstMealHour,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get firstMealMinute => $composableBuilder(
+    column: $table.firstMealMinute,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get mealsPerDay => $composableBuilder(
+    column: $table.mealsPerDay,
+    builder: (column) => ColumnFilters(column),
+  );
+
   ColumnFilters<String> get caloriePhase => $composableBuilder(
     column: $table.caloriePhase,
     builder: (column) => ColumnFilters(column),
@@ -8024,6 +8489,16 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<int> get customCalorieTarget => $composableBuilder(
     column: $table.customCalorieTarget,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get workoutEnabled => $composableBuilder(
+    column: $table.workoutEnabled,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get mealRemindersEnabled => $composableBuilder(
+    column: $table.mealRemindersEnabled,
     builder: (column) => ColumnFilters(column),
   );
 
@@ -8039,6 +8514,11 @@ class $$UserProfilesTableFilterComposer
 
   ColumnFilters<bool> get permissionBannerDismissed => $composableBuilder(
     column: $table.permissionBannerDismissed,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
     builder: (column) => ColumnFilters(column),
   );
 }
@@ -8087,6 +8567,31 @@ class $$UserProfilesTableOrderingComposer
     builder: (column) => ColumnOrderings(column),
   );
 
+  ColumnOrderings<String> get goalType => $composableBuilder(
+    column: $table.goalType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get firstMealHour => $composableBuilder(
+    column: $table.firstMealHour,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get firstMealMinute => $composableBuilder(
+    column: $table.firstMealMinute,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get mealsPerDay => $composableBuilder(
+    column: $table.mealsPerDay,
+    builder: (column) => ColumnOrderings(column),
+  );
+
   ColumnOrderings<String> get caloriePhase => $composableBuilder(
     column: $table.caloriePhase,
     builder: (column) => ColumnOrderings(column),
@@ -8094,6 +8599,16 @@ class $$UserProfilesTableOrderingComposer
 
   ColumnOrderings<int> get customCalorieTarget => $composableBuilder(
     column: $table.customCalorieTarget,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get workoutEnabled => $composableBuilder(
+    column: $table.workoutEnabled,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get mealRemindersEnabled => $composableBuilder(
+    column: $table.mealRemindersEnabled,
     builder: (column) => ColumnOrderings(column),
   );
 
@@ -8109,6 +8624,11 @@ class $$UserProfilesTableOrderingComposer
 
   ColumnOrderings<bool> get permissionBannerDismissed => $composableBuilder(
     column: $table.permissionBannerDismissed,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
     builder: (column) => ColumnOrderings(column),
   );
 }
@@ -8145,6 +8665,29 @@ class $$UserProfilesTableAnnotationComposer
     builder: (column) => column,
   );
 
+  GeneratedColumn<String> get goalType =>
+      $composableBuilder(column: $table.goalType, builder: (column) => column);
+
+  GeneratedColumn<int> get dailyWaterGoalMl => $composableBuilder(
+    column: $table.dailyWaterGoalMl,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get firstMealHour => $composableBuilder(
+    column: $table.firstMealHour,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get firstMealMinute => $composableBuilder(
+    column: $table.firstMealMinute,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get mealsPerDay => $composableBuilder(
+    column: $table.mealsPerDay,
+    builder: (column) => column,
+  );
+
   GeneratedColumn<String> get caloriePhase => $composableBuilder(
     column: $table.caloriePhase,
     builder: (column) => column,
@@ -8152,6 +8695,16 @@ class $$UserProfilesTableAnnotationComposer
 
   GeneratedColumn<int> get customCalorieTarget => $composableBuilder(
     column: $table.customCalorieTarget,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get workoutEnabled => $composableBuilder(
+    column: $table.workoutEnabled,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get mealRemindersEnabled => $composableBuilder(
+    column: $table.mealRemindersEnabled,
     builder: (column) => column,
   );
 
@@ -8167,6 +8720,11 @@ class $$UserProfilesTableAnnotationComposer
 
   GeneratedColumn<bool> get permissionBannerDismissed => $composableBuilder(
     column: $table.permissionBannerDismissed,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<bool> get onboardingCompleted => $composableBuilder(
+    column: $table.onboardingCompleted,
     builder: (column) => column,
   );
 }
@@ -8209,11 +8767,19 @@ class $$UserProfilesTableTableManager
                 Value<bool> isSynced = const Value.absent(),
                 Value<double> heightCm = const Value.absent(),
                 Value<double> startingWeightKg = const Value.absent(),
+                Value<String> goalType = const Value.absent(),
+                Value<int> dailyWaterGoalMl = const Value.absent(),
+                Value<int> firstMealHour = const Value.absent(),
+                Value<int> firstMealMinute = const Value.absent(),
+                Value<int> mealsPerDay = const Value.absent(),
                 Value<String> caloriePhase = const Value.absent(),
                 Value<int> customCalorieTarget = const Value.absent(),
+                Value<bool> workoutEnabled = const Value.absent(),
+                Value<bool> mealRemindersEnabled = const Value.absent(),
                 Value<bool> isDarkMode = const Value.absent(),
                 Value<bool> waterRemindersEnabled = const Value.absent(),
                 Value<bool> permissionBannerDismissed = const Value.absent(),
+                Value<bool> onboardingCompleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfilesCompanion(
                 id: id,
@@ -8223,11 +8789,19 @@ class $$UserProfilesTableTableManager
                 isSynced: isSynced,
                 heightCm: heightCm,
                 startingWeightKg: startingWeightKg,
+                goalType: goalType,
+                dailyWaterGoalMl: dailyWaterGoalMl,
+                firstMealHour: firstMealHour,
+                firstMealMinute: firstMealMinute,
+                mealsPerDay: mealsPerDay,
                 caloriePhase: caloriePhase,
                 customCalorieTarget: customCalorieTarget,
+                workoutEnabled: workoutEnabled,
+                mealRemindersEnabled: mealRemindersEnabled,
                 isDarkMode: isDarkMode,
                 waterRemindersEnabled: waterRemindersEnabled,
                 permissionBannerDismissed: permissionBannerDismissed,
+                onboardingCompleted: onboardingCompleted,
                 rowid: rowid,
               ),
           createCompanionCallback:
@@ -8237,13 +8811,21 @@ class $$UserProfilesTableTableManager
                 required DateTime updatedAt,
                 Value<bool> isDeleted = const Value.absent(),
                 Value<bool> isSynced = const Value.absent(),
-                Value<double> heightCm = const Value.absent(),
-                Value<double> startingWeightKg = const Value.absent(),
+                required double heightCm,
+                required double startingWeightKg,
+                Value<String> goalType = const Value.absent(),
+                Value<int> dailyWaterGoalMl = const Value.absent(),
+                Value<int> firstMealHour = const Value.absent(),
+                Value<int> firstMealMinute = const Value.absent(),
+                Value<int> mealsPerDay = const Value.absent(),
                 Value<String> caloriePhase = const Value.absent(),
-                Value<int> customCalorieTarget = const Value.absent(),
+                required int customCalorieTarget,
+                Value<bool> workoutEnabled = const Value.absent(),
+                Value<bool> mealRemindersEnabled = const Value.absent(),
                 Value<bool> isDarkMode = const Value.absent(),
                 Value<bool> waterRemindersEnabled = const Value.absent(),
                 Value<bool> permissionBannerDismissed = const Value.absent(),
+                Value<bool> onboardingCompleted = const Value.absent(),
                 Value<int> rowid = const Value.absent(),
               }) => UserProfilesCompanion.insert(
                 id: id,
@@ -8253,11 +8835,19 @@ class $$UserProfilesTableTableManager
                 isSynced: isSynced,
                 heightCm: heightCm,
                 startingWeightKg: startingWeightKg,
+                goalType: goalType,
+                dailyWaterGoalMl: dailyWaterGoalMl,
+                firstMealHour: firstMealHour,
+                firstMealMinute: firstMealMinute,
+                mealsPerDay: mealsPerDay,
                 caloriePhase: caloriePhase,
                 customCalorieTarget: customCalorieTarget,
+                workoutEnabled: workoutEnabled,
+                mealRemindersEnabled: mealRemindersEnabled,
                 isDarkMode: isDarkMode,
                 waterRemindersEnabled: waterRemindersEnabled,
                 permissionBannerDismissed: permissionBannerDismissed,
+                onboardingCompleted: onboardingCompleted,
                 rowid: rowid,
               ),
           withReferenceMapper: (p0) => p0

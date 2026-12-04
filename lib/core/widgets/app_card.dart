@@ -26,7 +26,7 @@ class AppCard extends StatelessWidget {
     final semantic = context.semanticColors;
     final radius = BorderRadius.circular(borderRadius);
 
-    final content = AnimatedContainer(
+    return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
       decoration: BoxDecoration(
@@ -37,19 +37,17 @@ class AppCard extends StatelessWidget {
           width: 1,
         ),
       ),
-      padding: padding,
-      child: child,
-    );
-
-    if (onTap == null) return content;
-
-    return Material(
-      color: Colors.transparent,
-      borderRadius: radius,
-      child: InkWell(
+      child: Material(
+        type: MaterialType.transparency,
         borderRadius: radius,
-        onTap: onTap,
-        child: content,
+        clipBehavior: Clip.antiAlias,
+        child: onTap == null
+            ? Padding(padding: padding, child: child)
+            : InkWell(
+                borderRadius: radius,
+                onTap: onTap,
+                child: Padding(padding: padding, child: child),
+              ),
       ),
     );
   }

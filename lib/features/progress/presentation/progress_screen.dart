@@ -25,8 +25,8 @@ class ProgressScreen extends ConsumerWidget {
     final weights = weightsAsync.asData?.value ?? const <WeightEntryModel>[];
     final consistency = consistencyAsync.asData?.value;
 
-    final heightCm = profile?.heightCm ?? 185.0;
-    final startingKg = profile?.startingWeightKg ?? 53.0;
+    final heightCm = profile?.heightCm ?? 0;
+    final startingKg = profile?.startingWeightKg ?? 0;
     final currentKg = weights.isNotEmpty ? weights.last.weightKg : startingKg;
     final deltaKg = currentKg - startingKg;
     final bmi = TimeUtils.calculateBmi(heightCm: heightCm, weightKg: currentKg);
@@ -153,7 +153,7 @@ class ProgressScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 CaloriePhaseCard(
                   activePhase: profile?.caloriePhase ?? CaloriePhase.week4,
-                  customCalories: profile?.customCalorieTarget ?? 2900,
+                  customCalories: profile?.customCalorieTarget ?? 2500,
                   onSelectPhase: (phase, custom) {
                     ref.read(weightRepositoryProvider).updateCaloriePhase(
                           phase: phase,

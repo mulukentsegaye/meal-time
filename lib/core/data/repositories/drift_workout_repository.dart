@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:meal_time/core/database/app_database.dart';
-import 'package:meal_time/core/database/seed_data.dart';
 import 'package:meal_time/core/domain/models/workout_models.dart';
 import 'package:meal_time/core/domain/repositories/workout_repository.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 import 'package:uuid/uuid.dart';
 
 class DriftWorkoutRepository implements WorkoutRepository {
@@ -186,19 +186,32 @@ class DriftWorkoutRepository implements WorkoutRepository {
   }
 
   @override
-  Future<void> resetExercisesToDefaults() async {
+  Future<void> seedBeginnerWorkoutIfEmpty() async {
+    final existing = await (_db.select(_db.workoutExercises)
+          ..where((t) => t.isDeleted.equals(false))
+          ..limit(1))
+        .get();
+    if (existing.isNotEmpty) return;
+
     final now = DateTime.now();
-    await _db.transaction(() async {
-      await (_db.update(_db.workoutExercises)
-            ..where((t) => t.isDeleted.equals(false)))
-          .write(
-        WorkoutExercisesCompanion(
-          isDeleted: const Value(true),
-          updatedAt: Value(now),
-          isSynced: const Value(false),
-        ),
-      );
-      await SeedData.insertDefaultWorkoutExercises(_db);
+    final exercises = RoutinePlanBuilder.beginnerWorkoutExercises();
+    await _db.batch((batch) {
+      for (var i = 0; i < exercises.length; i++) {
+        final e = exercises[i];
+        batch.insert(
+          _db.workoutExercises,
+          WorkoutExercisesCompanion.insert(
+            id: _uuid.v4(),
+            createdAt: now,
+            updatedAt: now,
+            name: e.name,
+            targetSets: e.targetSets,
+            targetReps: e.targetReps,
+            notes: Value(e.notes),
+            sortOrder: Value(i),
+          ),
+        );
+      }
     });
   }
 

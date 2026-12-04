@@ -138,16 +138,58 @@ class WorkoutPlanView extends ConsumerWidget {
               ],
             ),
             const SizedBox(height: 6),
-            for (final ex in exercises) ...[
-              WorkoutExerciseCard(
-                exercise: ex,
-                setLogs: logsByExercise[ex.id] ?? const [],
-                dateKey: dateKey,
-                onEdit: () =>
-                    showExerciseEditorSheet(context: context, existing: ex),
-              ),
-              const SizedBox(height: 10),
-            ],
+            if (exercises.isEmpty)
+              AppCard(
+                padding: const EdgeInsets.all(20),
+                child: Column(
+                  children: [
+                    Text(
+                      'No workout exercises yet',
+                      style: theme.textTheme.titleSmall?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Text(
+                      'Load our beginner bodyweight & backpack starter routine or add your own exercises.',
+                      textAlign: TextAlign.center,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: semantic.textSecondary,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      alignment: WrapAlignment.center,
+                      children: [
+                        FilledButton.tonal(
+                          onPressed: () => ref
+                              .read(mealTimeControllerProvider)
+                              .enableBeginnerWorkout(),
+                          child: const Text('Load Starter Routine'),
+                        ),
+                        OutlinedButton(
+                          onPressed: () =>
+                              showExerciseEditorSheet(context: context),
+                          child: const Text('Add Custom'),
+                        ),
+                      ],
+                    ),
+                  ],
+                ),
+              )
+            else
+              for (final ex in exercises) ...[
+                WorkoutExerciseCard(
+                  exercise: ex,
+                  setLogs: logsByExercise[ex.id] ?? const [],
+                  dateKey: dateKey,
+                  onEdit: () =>
+                      showExerciseEditorSheet(context: context, existing: ex),
+                ),
+                const SizedBox(height: 10),
+              ],
           ],
         ),
         const Positioned(

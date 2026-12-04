@@ -1,4 +1,5 @@
 import 'package:meal_time/core/domain/models/meal_models.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 
 /// Abstract contract for meal templates and daily meal logs.
 ///
@@ -55,7 +56,11 @@ abstract class MealRepository {
     String? alsoRemoveFromDateKey,
   });
 
-  /// Restores the 6 default meal templates (and refreshes today's uncompleted
-  /// or default logs for [currentDateKey]).
-  Future<void> resetTemplatesToDefaults({String? currentDateKey});
+  /// Replaces recurring templates (and refreshes today's logs if [currentDateKey]
+  /// is supplied) with the provided [specs].
+  Future<void> replaceTemplates(
+    List<PlannedMealSpec> specs, {
+    required bool reminderEnabled,
+    String? currentDateKey,
+  });
 }

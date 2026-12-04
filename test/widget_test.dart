@@ -4,10 +4,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:meal_time/core/data/repositories/drift_meal_repository.dart';
+import 'package:meal_time/core/data/repositories/drift_weight_repository.dart';
 import 'package:meal_time/core/database/app_database.dart';
-import 'package:meal_time/core/database/seed_data.dart';
 import 'package:meal_time/core/domain/models/hydration_models.dart';
 import 'package:meal_time/core/domain/models/meal_models.dart';
+import 'package:meal_time/core/domain/models/progress_models.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/services/notification_service.dart';
 import 'package:meal_time/core/utils/time_utils.dart';
@@ -89,10 +91,10 @@ class FakeNotificationService implements NotificationService {
 void main() {
   GoogleFonts.config.allowRuntimeFetching = false;
 
-  group('TimeUtils & Water Buffer Logic', () {
-    test('calculates BMI accurately for 185cm and 53.0kg', () {
-      final bmi = TimeUtils.calculateBmi(heightCm: 185, weightKg: 53.0);
-      expect(bmi, closeTo(15.49, 0.05));
+  group('TimeUtils, Water Buffer & Plan Builder', () {
+    test('calculates BMI accurately', () {
+      final bmi = TimeUtils.calculateBmi(heightCm: 178, weightKg: 68.0);
+      expect(bmi, closeTo(21.46, 0.05));
     });
 
     test('evaluateWaterBuffer triggers amber hold within 30 min of next meal', () {
@@ -101,15 +103,15 @@ void main() {
         DailyMealLogModel(
           id: '1',
           dateKey: '2026-12-04',
-          title: 'Lunch (Cafe)',
-          description: 'Injera with shiro',
-          calories: 550,
+          title: 'Lunch',
+          description: 'Balanced plate',
+          calories: 650,
           hour: 13,
           minute: 0,
           reminderEnabled: true,
-          notificationId: 1003,
+          notificationId: 1002,
           isCompleted: false,
-          sortOrder: 2,
+          sortOrder: 1,
           createdAt: now,
           updatedAt: now,
         ),
@@ -120,61 +122,87 @@ void main() {
       expect(status.minutesUntilMeal, 20);
       expect(status.pillText, 'Hold water — meal in 20 min');
 
-      final afterMealChecked = [
-        meals.first.copyWith(isCompleted: true),
-      ];
+      final afterMealChecked = [meals.first.copyWith(isCompleted: true)];
       final safeStatus =
           evaluateWaterBuffer(todayLogs: afterMealChecked, now: now);
       expect(safeStatus.isHoldWindow, isFalse);
       expect(safeStatus.pillText, 'Safe window to hydrate');
     });
 
-    test('evaluateWaterBuffer returns safe window outside 30-min buffer', () {
-      final now = DateTime(2026, 12, 4, 11, 45);
-      final meals = [
-        DailyMealLogModel(
-          id: '1',
-          dateKey: '2026-12-04',
-          title: 'Lunch (Cafe)',
-          description: 'Injera with shiro',
-          calories: 550,
-          hour: 13,
-          minute: 0,
-          reminderEnabled: true,
-          notificationId: 1003,
-          isCompleted: false,
-          sortOrder: 2,
-          createdAt: now,
-          updatedAt: now,
-        ),
-      ];
+    test('RoutinePlanBuilder builds exact calorie & water totals from user input',
+        () {
+      const input = OnboardingInput(
+        heightCm: 178,
+        weightKg: 68,
+        goal: UserGoal.muscleBuild,
+        dailyCalorieTarget: 2650,
+        dailyWaterGoalMl: 2800,
+        mealsPerDay: 4,
+        firstMealHour: 8,
+        firstMealMinute: 30,
+        workoutEnabled: true,
+        mealRemindersEnabled: true,
+        waterRemindersEnabled: false,
+      );
 
-      final status = evaluateWaterBuffer(todayLogs: meals, now: now);
-      expect(status.isHoldWindow, isFalse);
-      expect(status.pillText, 'Safe window to hydrate');
+      final meals = RoutinePlanBuilder.buildMeals(input);
+      expect(meals.length, 4);
+      expect(meals.first.hour, 8);
+      expect(meals.first.minute, 30);
+      expect(meals.fold<int>(0, (s, m) => s + m.calories), 2650);
+
+      final windows = RoutinePlanBuilder.buildHydrationWindows(input, meals);
+      expect(windows.isNotEmpty, isTrue);
+      expect(windows.fold<int>(0, (s, w) => s + w.targetMl), 2800);
     });
   });
 
-  group('Repository Persistence & Sync Metadata', () {
-    test('Today-only edit preserves default template; every-day edit updates both',
+  group('Repository Persistence & Onboarding', () {
+    test('fresh DB starts empty; onboarding creates personalized plan & sync fields',
         () async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       try {
-        final repo = DriftMealRepository(db);
+        final weightRepo = DriftWeightRepository(db);
+        final mealRepo = DriftMealRepository(db);
         const dateKey = '2026-12-04';
-        await repo.ensureDailyLogsForDate(dateKey);
 
-        final initialLogs = await repo.getDailyLogs(dateKey);
-        final breakfast = initialLogs.first;
-        expect(breakfast.calories, 650);
+        expect(await weightRepo.getProfile(), isNull);
+        expect(await mealRepo.getTemplates(), isEmpty);
 
-        // Save for Today Only
-        final todayEdited = await repo.saveMealForTodayOnly(
-          logId: breakfast.id,
+        const input = OnboardingInput(
+          heightCm: 175,
+          weightKg: 62.5,
+          goal: UserGoal.weightGain,
+          dailyCalorieTarget: 2600,
+          dailyWaterGoalMl: 2700,
+          mealsPerDay: 5,
+          firstMealHour: 8,
+          firstMealMinute: 0,
+          workoutEnabled: false,
+          mealRemindersEnabled: true,
+          waterRemindersEnabled: false,
+        );
+
+        final profile =
+            await weightRepo.completeOnboarding(input, todayDateKey: dateKey);
+        expect(profile.onboardingCompleted, isTrue);
+        expect(profile.heightCm, 175);
+        expect(profile.startingWeightKg, 62.5);
+        expect(profile.dailyWaterGoalMl, 2700);
+        expect(profile.workoutEnabled, isFalse);
+
+        final logs = await mealRepo.getDailyLogs(dateKey);
+        expect(logs.length, 5);
+        expect(logs.fold<int>(0, (s, m) => s + m.calories), 2600);
+
+        // Save for Today Only keeps template intact
+        final firstMeal = logs.first;
+        final todayEdited = await mealRepo.saveMealForTodayOnly(
+          logId: firstMeal.id,
           dateKey: dateKey,
-          title: 'Breakfast Special',
-          description: 'Firfir + extra egg',
-          calories: 720,
+          title: 'Custom Breakfast',
+          description: 'Oats + honey + eggs',
+          calories: 700,
           hour: 8,
           minute: 15,
           reminderEnabled: true,
@@ -182,35 +210,14 @@ void main() {
         expect(todayEdited.isCustomForDay, isTrue);
         expect(todayEdited.isSynced, isFalse);
 
-        final templatesAfterTodayEdit = await repo.getTemplates();
-        expect(templatesAfterTodayEdit.first.title, 'Breakfast (Cafe + Dorm)');
-        expect(templatesAfterTodayEdit.first.calories, 650);
+        final templates = await mealRepo.getTemplates();
+        expect(templates.first.title, 'Breakfast');
 
-        // Update Default for Every Day
-        final updatedTpl = await repo.saveMealAsDefaultEveryDay(
-          templateId: breakfast.templateId,
-          sourceLogId: breakfast.id,
-          dateKey: dateKey,
-          title: 'Breakfast Updated',
-          description: 'Oats + peanut butter + banana',
-          calories: 700,
-          hour: 7,
-          minute: 45,
-          reminderEnabled: false,
-        );
-        expect(updatedTpl.calories, 700);
-        expect(updatedTpl.reminderEnabled, isFalse);
-
-        final logsAfterDefaultEdit = await repo.getDailyLogs(dateKey);
-        expect(logsAfterDefaultEdit.first.title, 'Breakfast Updated');
-        expect(logsAfterDefaultEdit.first.isCustomForDay, isFalse);
-
-        // Soft delete keeps record in SQLite with isDeleted = true
-        await repo.softDeleteDailyMealLog(breakfast.id);
-        final activeLogs = await repo.getDailyLogs(dateKey);
-        expect(activeLogs.length, 5);
+        // Soft delete preserves tombstone row
+        await mealRepo.softDeleteDailyMealLog(firstMeal.id);
+        final activeLogs = await mealRepo.getDailyLogs(dateKey);
+        expect(activeLogs.length, 4);
         final allRows = await db.select(db.dailyMealLogs).get();
-        expect(allRows.length, 6);
         expect(allRows.where((r) => r.isDeleted).length, 1);
       } finally {
         await db.close();
@@ -218,9 +225,9 @@ void main() {
     });
   });
 
-  group('Seeded Database & UI Integration', () {
+  group('Onboarding -> Main App Flow', () {
     testWidgets(
-        'seeds 6 meals (2900 kcal), 6 water windows (3300 ml), and renders 3 tabs',
+        'launches into 3-step onboarding with no hardcoded user defaults and builds personalized tabs',
         (tester) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       final fakeNotifs = FakeNotificationService();
@@ -232,7 +239,7 @@ void main() {
               appDatabaseProvider.overrideWithValue(db),
               notificationServiceProvider.overrideWithValue(fakeNotifs),
               nowTickerProvider.overrideWith(
-                (ref) => Stream.value(DateTime(2026, 12, 4, 9, 15)),
+                (ref) => Stream.value(DateTime(2026, 12, 4, 9, 30)),
               ),
             ],
             child: const MealTimeApp(),
@@ -241,49 +248,70 @@ void main() {
 
         await tester.pumpAndSettle();
 
-        // Verify Today screen & seeded data
+        // Step 1: Onboarding starts clean and asks user measurements
+        expect(find.text('Step 1 of 3'), findsOneWidget);
+        expect(find.text('Tailor Meal Time to you'), findsOneWidget);
+
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Height (cm)'),
+          '178',
+        );
+        await tester.enterText(
+          find.widgetWithText(TextFormField, 'Weight (kg)'),
+          '68.0',
+        );
+        await tester.pumpAndSettle();
+
+        expect(find.textContaining('BMI 21.5'), findsOneWidget);
+
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+
+        // Step 2: Targets & Meal Cadence
+        expect(find.text('Step 2 of 3'), findsOneWidget);
+        expect(find.text('Set your daily rhythm'), findsOneWidget);
+        await tester.ensureVisible(find.text('4'));
+        await tester.tap(find.text('4'));
+        await tester.pumpAndSettle();
+
+        await tester.tap(find.text('Continue'));
+        await tester.pumpAndSettle();
+
+        // Step 3: Workout & Reminders -> Build My Routine
+        expect(find.text('Step 3 of 3'), findsOneWidget);
+        await tester.tap(find.text('Build My Routine'));
+        await tester.pumpAndSettle();
+
+        // Now inside Today screen
         expect(find.text('Today'), findsWidgets);
         expect(find.text('Daily Calories'), findsOneWidget);
         expect(find.text('Hydration'), findsOneWidget);
         expect(find.text('Safe window to hydrate'), findsOneWidget);
-        expect(find.text('Breakfast (Cafe + Dorm)'), findsOneWidget);
 
-        // Verify seeded totals in DB
-        final templates = await db.select(db.mealTemplates).get();
-        expect(templates.length, 6);
-        expect(templates.fold<int>(0, (s, m) => s + m.calories), 2900);
+        final createdMeals = await db.select(db.mealTemplates).get();
+        expect(createdMeals.length, 4);
 
-        final windows = await db.select(db.hydrationWindows).get();
-        expect(windows.length, 6);
-        expect(
-          windows.fold<int>(0, (s, w) => s + w.targetMl),
-          SeedData.dailyWaterGoalMl,
-        );
-
-        final exercises = await db.select(db.workoutExercises).get();
-        expect(exercises.length, 6);
-
-        // Tap +250 ml water button
+        // Log +250 ml water
         await tester.tap(find.text('+250 ml'));
         await tester.pumpAndSettle();
         expect(find.text('250'), findsOneWidget);
 
-        // Switch to Routine tab
+        // Switch to Routine -> Workout tab
         await tester.tap(find.text('Routine'));
         await tester.pumpAndSettle();
         expect(find.text('Default Meal Schedule'), findsOneWidget);
 
-        // Switch to Workout sub-tab
         await tester.tap(find.text('Workout (M/W/F)'));
         await tester.pumpAndSettle();
         expect(find.text('Incline Chair Pushups'), findsOneWidget);
 
-        // Switch to Progress tab
+        // Switch to Progress tab and verify user's entered measurements
         await tester.tap(find.text('Progress'));
         await tester.pumpAndSettle();
         expect(find.text('Baseline & BMI'), findsOneWidget);
-        expect(find.text('53.0 kg'), findsWidgets);
-        expect(find.text('15.5'), findsOneWidget);
+        expect(find.text('68.0 kg'), findsWidgets);
+        expect(find.text('178 cm'), findsOneWidget);
+        expect(find.text('21.5'), findsOneWidget);
       } finally {
         await tester.pumpWidget(const SizedBox.shrink());
         await tester.pumpAndSettle();

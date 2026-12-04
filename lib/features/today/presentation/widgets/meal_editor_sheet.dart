@@ -343,20 +343,26 @@ class _MealEditorSheetState extends ConsumerState<MealEditorSheet> {
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(color: semantic.border),
               ),
-              child: SwitchListTile.adaptive(
-                value: _reminderEnabled,
-                onChanged: (value) => setState(() => _reminderEnabled = value),
-                title: Text(
-                  'Reminder Notification',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    fontWeight: FontWeight.w600,
+              child: Material(
+                type: MaterialType.transparency,
+                borderRadius: BorderRadius.circular(12),
+                clipBehavior: Clip.antiAlias,
+                child: SwitchListTile.adaptive(
+                  value: _reminderEnabled,
+                  onChanged: (value) =>
+                      setState(() => _reminderEnabled = value),
+                  title: Text(
+                    'Reminder Notification',
+                    style: theme.textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
                   ),
-                ),
-                subtitle: Text(
-                  _reminderEnabled
-                      ? 'Scheduled for ${TimeUtils.formatTimeOfDay(_selectedTime.hour, _selectedTime.minute)}'
-                      : 'Notification off for this meal',
-                  style: theme.textTheme.bodySmall,
+                  subtitle: Text(
+                    _reminderEnabled
+                        ? 'Scheduled for ${TimeUtils.formatTimeOfDay(_selectedTime.hour, _selectedTime.minute)}'
+                        : 'Notification off for this meal',
+                    style: theme.textTheme.bodySmall,
+                  ),
                 ),
               ),
             ),

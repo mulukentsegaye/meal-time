@@ -1,8 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:meal_time/core/database/app_database.dart';
-import 'package:meal_time/core/database/seed_data.dart';
 import 'package:meal_time/core/domain/models/meal_models.dart';
 import 'package:meal_time/core/domain/repositories/meal_repository.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 import 'package:uuid/uuid.dart';
 
 class DriftMealRepository implements MealRepository {
@@ -64,7 +64,6 @@ class DriftMealRepository implements MealRepository {
   @override
   Future<void> ensureDailyLogsForDate(String dateKey) async {
     await _db.transaction(() async {
-      // Count all rows (including soft-deleted) so deleted meals stay deleted.
       final existingCountExpr = _db.dailyMealLogs.id.count();
       final countQuery = _db.selectOnly(_db.dailyMealLogs)
         ..addColumns([existingCountExpr])
@@ -377,7 +376,11 @@ class DriftMealRepository implements MealRepository {
   }
 
   @override
-  Future<void> resetTemplatesToDefaults({String? currentDateKey}) async {
+  Future<void> replaceTemplates(
+    List<PlannedMealSpec> specs, {
+    required bool reminderEnabled,
+    String? currentDateKey,
+  }) async {
     final now = DateTime.now();
     await _db.transaction(() async {
       await (_db.update(_db.mealTemplates)
@@ -389,8 +392,6 @@ class DriftMealRepository implements MealRepository {
           isSynced: const Value(false),
         ),
       );
-
-      await SeedData.insertDefaultMealTemplates(_db);
 
       if (currentDateKey != null) {
         await (_db.update(_db.dailyMealLogs)
@@ -404,17 +405,29 @@ class DriftMealRepository implements MealRepository {
             isSynced: const Value(false),
           ),
         );
+      }
 
-        final templates = await (_db.select(_db.mealTemplates)
-              ..where((t) => t.isDeleted.equals(false))
-              ..orderBy([
-                (t) => OrderingTerm.asc(t.hour),
-                (t) => OrderingTerm.asc(t.minute),
-              ]))
-            .get();
-
-        await _db.batch((batch) {
-          for (final tpl in templates) {
+      await _db.batch((batch) {
+        for (var i = 0; i < specs.length; i++) {
+          final item = specs[i];
+          final tplId = _uuid.v4();
+          batch.insert(
+            _db.mealTemplates,
+            MealTemplatesCompanion.insert(
+              id: tplId,
+              createdAt: now,
+              updatedAt: now,
+              title: item.title,
+              description: item.description,
+              calories: item.calories,
+              hour: item.hour,
+              minute: item.minute,
+              reminderEnabled: Value(reminderEnabled),
+              notificationId: item.notificationId,
+              sortOrder: Value(i),
+            ),
+          );
+          if (currentDateKey != null) {
             batch.insert(
               _db.dailyMealLogs,
               DailyMealLogsCompanion.insert(
@@ -422,22 +435,22 @@ class DriftMealRepository implements MealRepository {
                 createdAt: now,
                 updatedAt: now,
                 dateKey: currentDateKey,
-                templateId: Value(tpl.id),
-                title: tpl.title,
-                description: tpl.description,
-                calories: tpl.calories,
-                hour: tpl.hour,
-                minute: tpl.minute,
-                reminderEnabled: Value(tpl.reminderEnabled),
-                notificationId: tpl.notificationId,
+                templateId: Value(tplId),
+                title: item.title,
+                description: item.description,
+                calories: item.calories,
+                hour: item.hour,
+                minute: item.minute,
+                reminderEnabled: Value(reminderEnabled),
+                notificationId: item.notificationId,
                 isCompleted: const Value(false),
                 isCustomForDay: const Value(false),
-                sortOrder: Value(tpl.sortOrder),
+                sortOrder: Value(i),
               ),
             );
           }
-        });
-      }
+        }
+      });
     });
   }
 

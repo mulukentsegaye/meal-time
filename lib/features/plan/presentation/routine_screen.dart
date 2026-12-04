@@ -96,7 +96,7 @@ class _MealAndWaterPlanView extends ConsumerWidget {
     final windows =
         windowsAsync.asData?.value ?? const <HydrationWindowModel>[];
     final waterRemindersEnabled =
-        profileAsync.asData?.value.waterRemindersEnabled ?? false;
+        profileAsync.asData?.value?.waterRemindersEnabled ?? false;
 
     final totalTemplateCalories =
         templates.fold<int>(0, (sum, item) => sum + item.calories);

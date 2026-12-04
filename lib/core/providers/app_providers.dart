@@ -79,7 +79,7 @@ final todayDateKeyProvider = Provider<String>((ref) {
 // Reactive data streams
 // ---------------------------------------------------------------------------
 
-final userProfileProvider = StreamProvider<UserProfileModel>((ref) {
+final userProfileProvider = StreamProvider<UserProfileModel?>((ref) {
   return ref.watch(weightRepositoryProvider).watchProfile();
 });
 
@@ -355,15 +355,30 @@ class MealTimeController {
 
   Future<void> initializeApp() async {
     await _notifications.initialize();
+    final profile = await _weight.getProfile();
+    if (profile == null || !profile.onboardingCompleted) return;
     await _meals.ensureDailyLogsForDate(_todayKey);
     await syncAllReminders();
   }
 
+  Future<void> completeOnboarding(OnboardingInput input) async {
+    await _weight.completeOnboarding(input, todayDateKey: _todayKey);
+    if (input.mealRemindersEnabled || input.waterRemindersEnabled) {
+      await _ref.read(permissionStatusProvider.notifier).requestPermissions();
+    }
+    await syncAllReminders();
+  }
+
+  Future<void> reopenOnboarding() async {
+    await _weight.reopenOnboarding();
+  }
+
   Future<void> syncAllReminders() async {
+    final profile = await _weight.getProfile();
+    if (profile == null || !profile.onboardingCompleted) return;
     final templates = await _meals.getTemplates();
     final todayLogs = await _meals.getDailyLogs(_todayKey);
     final windows = await _hydration.getWindows();
-    final profile = await _weight.getProfile();
     await _notifications.syncAllReminders(
       mealTemplates: templates,
       todayLogs: todayLogs,
@@ -477,7 +492,7 @@ class MealTimeController {
     final updated = await _hydration.toggleWindowReminder(window.id, enabled);
     final profile = await _weight.getProfile();
     if (updated != null &&
-        profile.waterRemindersEnabled &&
+        (profile?.waterRemindersEnabled ?? false) &&
         updated.reminderEnabled) {
       await _notifications.scheduleHydrationWindowReminder(updated);
     } else if (updated != null) {
@@ -485,10 +500,15 @@ class MealTimeController {
     }
   }
 
-  Future<void> resetToDefaults() async {
-    await _meals.resetTemplatesToDefaults(currentDateKey: _todayKey);
-    await _hydration.resetWindowsToDefaults();
-    await _workout.resetExercisesToDefaults();
-    await syncAllReminders();
+  Future<void> toggleWorkoutEnabled(bool enabled) async {
+    await _weight.setWorkoutEnabled(enabled);
+    if (enabled) {
+      await _workout.seedBeginnerWorkoutIfEmpty();
+    }
+  }
+
+  Future<void> enableBeginnerWorkout() async {
+    await _weight.setWorkoutEnabled(true);
+    await _workout.seedBeginnerWorkoutIfEmpty();
   }
 }

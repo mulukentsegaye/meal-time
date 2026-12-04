@@ -30,5 +30,5 @@ abstract class WorkoutRepository {
 
   Future<void> softDeleteExercise(String exerciseId);
 
-  Future<void> resetExercisesToDefaults();
+  Future<void> seedBeginnerWorkoutIfEmpty();
 }

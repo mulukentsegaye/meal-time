@@ -37,10 +37,11 @@ class TodayScreen extends ConsumerWidget {
         .where((m) => m.isCompleted)
         .fold<int>(0, (sum, m) => sum + m.calories);
     final completedMealsCount = meals.where((m) => m.isCompleted).length;
-    final targetCalories = profile?.activeCalorieTarget ?? 2900;
+    final targetCalories = profile?.activeCalorieTarget ?? 0;
     final phase = profile?.caloriePhase ?? CaloriePhase.week4;
 
-    final isWorkoutDay = TimeUtils.isWorkoutDay(now);
+    final isWorkoutDay =
+        TimeUtils.isWorkoutDay(now) && (profile?.workoutEnabled ?? false);
     final totalSets =
         exercises.fold<int>(0, (sum, ex) => sum + ex.targetSets);
     final completedSets =
@@ -177,7 +178,7 @@ class TodayScreen extends ConsumerWidget {
                         ),
                         const SizedBox(height: 6),
                         Text(
-                          'Tap Add Meal to add a snack or restore your default 6-meal routine in Settings.',
+                          'Tap Add Meal to schedule a meal or snack for today.',
                           textAlign: TextAlign.center,
                           style: theme.textTheme.bodySmall,
                         ),

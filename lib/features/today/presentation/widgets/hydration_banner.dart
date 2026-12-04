@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:meal_time/core/database/seed_data.dart';
 import 'package:meal_time/core/domain/models/hydration_models.dart';
 import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
@@ -24,14 +23,17 @@ class _HydrationBannerState extends ConsumerState<HydrationBanner> {
   Widget build(BuildContext context) {
     final logsAsync = ref.watch(todayHydrationLogsProvider);
     final windowsAsync = ref.watch(hydrationWindowsProvider);
+    final profileAsync = ref.watch(userProfileProvider);
     final bufferStatus = ref.watch(waterBufferStatusProvider);
 
     final logs = logsAsync.asData?.value ?? const <HydrationLogModel>[];
     final windows =
         windowsAsync.asData?.value ?? const <HydrationWindowModel>[];
     final totalMl = logs.fold<int>(0, (sum, item) => sum + item.amountMl);
-    const goalMl = SeedData.dailyWaterGoalMl;
-    final progress = (totalMl / goalMl).clamp(0.0, 1.0);
+    final windowsSum = windows.fold<int>(0, (sum, w) => sum + w.targetMl);
+    final goalMl = profileAsync.asData?.value?.dailyWaterGoalMl ??
+        (windowsSum > 0 ? windowsSum : 2500);
+    final progress = goalMl <= 0 ? 0.0 : (totalMl / goalMl).clamp(0.0, 1.0);
 
     final theme = Theme.of(context);
     final semantic = context.semanticColors;

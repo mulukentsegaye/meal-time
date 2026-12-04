@@ -46,9 +46,7 @@ class CaloriePhaseCard extends StatelessWidget {
             runSpacing: 8,
             children: CaloriePhase.values.map((phase) {
               final selected = phase == activePhase;
-              final kcal = phase == CaloriePhase.custom
-                  ? customCalories
-                  : phase.calories;
+              final kcal = phase.targetForBase(customCalories);
 
               return InkWell(
                 borderRadius: BorderRadius.circular(12),

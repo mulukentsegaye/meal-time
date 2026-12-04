@@ -5,6 +5,7 @@ import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
+import 'package:meal_time/features/onboarding/presentation/onboarding_screen.dart';
 
 class SettingsScreen extends ConsumerWidget {
   const SettingsScreen({super.key});
@@ -24,7 +25,7 @@ class SettingsScreen extends ConsumerWidget {
       body: ListView(
         padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
         children: [
-          _SectionLabel(label: 'Appearance'),
+          const _SectionLabel(label: 'Appearance'),
           const SizedBox(height: 8),
           AppCard(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
@@ -54,7 +55,7 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _SectionLabel(label: 'Notifications & Alerts'),
+          const _SectionLabel(label: 'Notifications & Alerts'),
           const SizedBox(height: 8),
           AppCard(
             padding: const EdgeInsets.all(16),
@@ -140,8 +141,10 @@ class SettingsScreen extends ConsumerWidget {
                             );
                           }
                         },
-                        icon: const Icon(Icons.notifications_none_rounded,
-                            size: 18),
+                        icon: const Icon(
+                          Icons.notifications_none_rounded,
+                          size: 18,
+                        ),
                         label: const Text('Send Test Notification'),
                       ),
                     ),
@@ -166,7 +169,7 @@ class SettingsScreen extends ConsumerWidget {
                 ),
               ),
               subtitle: Text(
-                'Schedule daily alerts for your 6 safe hydration windows',
+                'Schedule daily alerts for your safe hydration windows',
                 style: theme.textTheme.bodySmall,
               ),
               value: profile?.waterRemindersEnabled ?? false,
@@ -179,8 +182,70 @@ class SettingsScreen extends ConsumerWidget {
             ),
           ),
           const SizedBox(height: 20),
-          _SectionLabel(label: 'Routine Data'),
+          const _SectionLabel(label: 'Your Routine'),
           const SizedBox(height: 8),
+          AppCard(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+            child: Column(
+              children: [
+                ListTile(
+                  contentPadding: EdgeInsets.zero,
+                  leading: Icon(
+                    Icons.water_outlined,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Daily Hydration Goal',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    profile == null
+                        ? 'Not set'
+                        : '${profile.dailyWaterGoalMl} ml / day',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: profile == null
+                      ? null
+                      : () => _editWaterGoal(
+                            context,
+                            ref,
+                            profile.dailyWaterGoalMl,
+                          ),
+                ),
+                Divider(color: semantic.border),
+                SwitchListTile.adaptive(
+                  contentPadding: EdgeInsets.zero,
+                  secondary: Icon(
+                    Icons.fitness_center_rounded,
+                    color: theme.colorScheme.primary,
+                  ),
+                  title: Text(
+                    'Mon / Wed / Fri Workout Card',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  subtitle: Text(
+                    'Show quick-start strength sessions on Today',
+                    style: theme.textTheme.bodySmall,
+                  ),
+                  value: profile?.workoutEnabled ?? false,
+                  onChanged: (value) {
+                    HapticFeedback.selectionClick();
+                    ref
+                        .read(mealTimeControllerProvider)
+                        .toggleWorkoutEnabled(value);
+                  },
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 10),
           AppCard(
             padding: const EdgeInsets.all(16),
             child: Row(
@@ -190,35 +255,40 @@ class SettingsScreen extends ConsumerWidget {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        'Reset to Defaults',
+                        'Redo Personal Setup',
                         style: theme.textTheme.titleSmall?.copyWith(
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 4),
                       Text(
-                        'Restores the 6 default meals (~2,900 kcal), 6 hydration windows, and Mon/Wed/Fri workout. Weigh-in history is preserved.',
+                        'Update your goal, calorie target, meal cadence, or hydration goal. Weigh-in history stays preserved.',
                         style: theme.textTheme.bodySmall,
                       ),
                     ],
                   ),
                 ),
                 const SizedBox(width: 12),
-                OutlinedButton(
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: theme.colorScheme.error,
-                    side: BorderSide(
-                      color: theme.colorScheme.error.withValues(alpha: 0.4),
-                    ),
-                  ),
-                  onPressed: () => _confirmReset(context, ref),
-                  child: const Text('Reset'),
+                FilledButton.tonal(
+                  onPressed: profile == null
+                      ? null
+                      : () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute<void>(
+                              builder: (_) => OnboardingScreen(
+                                initialProfile: profile,
+                                isRedoFromSettings: true,
+                              ),
+                            ),
+                          );
+                        },
+                  child: const Text('Customize'),
                 ),
               ],
             ),
           ),
           const SizedBox(height: 20),
-          _SectionLabel(label: 'Storage & Sync'),
+          const _SectionLabel(label: 'Storage & Sync'),
           const SizedBox(height: 8),
           AppCard(
             padding: const EdgeInsets.all(16),
@@ -255,34 +325,58 @@ class SettingsScreen extends ConsumerWidget {
     );
   }
 
-  Future<void> _confirmReset(BuildContext context, WidgetRef ref) async {
-    final confirmed = await showDialog<bool>(
+  Future<void> _editWaterGoal(
+    BuildContext context,
+    WidgetRef ref,
+    int currentMl,
+  ) async {
+    final controller = TextEditingController(text: currentMl.toString());
+    final formKey = GlobalKey<FormState>();
+
+    final nextMl = await showDialog<int>(
       context: context,
       builder: (ctx) => AlertDialog(
-        title: const Text('Reset routine to defaults?'),
-        content: const Text(
-          'This restores the 6 default meals, 6 hydration windows, and 6 workout exercises, and refreshes your reminders. Your weight log history will stay intact.',
+        title: const Text('Daily Hydration Goal'),
+        content: Form(
+          key: formKey,
+          child: TextFormField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            decoration: const InputDecoration(
+              labelText: 'Daily Water Target (ml)',
+              hintText: '2800',
+            ),
+            validator: (v) {
+              final parsed = int.tryParse(v?.trim() ?? '');
+              if (parsed == null || parsed < 1000 || parsed > 6000) {
+                return 'Enter between 1000 and 6000 ml';
+              }
+              return null;
+            },
+          ),
         ),
         actions: [
           TextButton(
-            onPressed: () => Navigator.of(ctx).pop(false),
+            onPressed: () => Navigator.of(ctx).pop(null),
             child: const Text('Cancel'),
           ),
           FilledButton(
-            onPressed: () => Navigator.of(ctx).pop(true),
-            child: const Text('Reset Defaults'),
+            onPressed: () {
+              if (formKey.currentState?.validate() ?? false) {
+                Navigator.of(ctx).pop(int.parse(controller.text.trim()));
+              }
+            },
+            child: const Text('Save'),
           ),
         ],
       ),
     );
+    controller.dispose();
 
-    if (confirmed == true) {
-      await ref.read(mealTimeControllerProvider).resetToDefaults();
-      if (context.mounted) {
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Default routine & reminders restored.')),
-        );
-      }
+    if (nextMl != null) {
+      await ref.read(weightRepositoryProvider).updateWaterGoal(nextMl);
     }
   }
 }

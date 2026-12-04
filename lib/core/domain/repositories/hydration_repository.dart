@@ -1,4 +1,5 @@
 import 'package:meal_time/core/domain/models/hydration_models.dart';
+import 'package:meal_time/core/domain/services/routine_plan_builder.dart';
 
 /// Abstract contract for smart hydration windows and daily intake logs.
 abstract class HydrationRepository {
@@ -21,5 +22,5 @@ abstract class HydrationRepository {
     bool enabled,
   );
 
-  Future<void> resetWindowsToDefaults();
+  Future<void> replaceWindows(List<PlannedHydrationWindowSpec> specs);
 }
