@@ -44,6 +44,13 @@ abstract class WeightRepository {
     String? note,
   });
 
+  Future<void> updateWeightEntry({
+    required String id,
+    required double weightKg,
+    required DateTime recordedAt,
+    String? note,
+  });
+
   Future<void> softDeleteWeightEntry(String entryId);
 
   Stream<ConsistencySummary> watchConsistencySummary(DateTime anchorDate);

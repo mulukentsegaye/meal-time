@@ -14,6 +14,7 @@ class CalorieRingCard extends StatelessWidget {
     required this.completedMeals,
     required this.totalMeals,
     required this.phase,
+    this.onTap,
     this.onPhaseTap,
   });
 
@@ -22,6 +23,7 @@ class CalorieRingCard extends StatelessWidget {
   final int completedMeals;
   final int totalMeals;
   final CaloriePhase phase;
+  final VoidCallback? onTap;
   final VoidCallback? onPhaseTap;
 
   @override
@@ -35,6 +37,7 @@ class CalorieRingCard extends StatelessWidget {
     final percent = (progress * 100).round();
 
     return AppCard(
+      onTap: onTap,
       padding: const EdgeInsets.all(18),
       child: Row(
         children: [

@@ -12,6 +12,8 @@ abstract class MealRepository {
 
   Stream<List<DailyMealLogModel>> watchDailyLogs(String dateKey);
 
+  Stream<List<DailyMealLogModel>> watchTemplateLogs(String templateId);
+
   Future<List<DailyMealLogModel>> getDailyLogs(String dateKey);
 
   Future<void> ensureDailyLogsForDate(String dateKey);

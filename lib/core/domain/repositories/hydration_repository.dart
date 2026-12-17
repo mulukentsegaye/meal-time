@@ -17,6 +17,8 @@ abstract class HydrationRepository {
 
   Future<void> undoLastIntake(String dateKey);
 
+  Future<void> softDeleteLog(String logId);
+
   Future<HydrationWindowModel?> toggleWindowReminder(
     String windowId,
     bool enabled,

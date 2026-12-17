@@ -6,7 +6,8 @@ import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 
-/// Exercise card with interactive set check-offs, rep logging, and edit trigger.
+/// Exercise card with interactive set check-offs, rep logging, edit trigger,
+/// and tap-for-details history inspection.
 class WorkoutExerciseCard extends ConsumerWidget {
   const WorkoutExerciseCard({
     super.key,
@@ -14,12 +15,14 @@ class WorkoutExerciseCard extends ConsumerWidget {
     required this.setLogs,
     required this.dateKey,
     required this.onEdit,
+    this.onInspect,
   });
 
   final WorkoutExerciseModel exercise;
   final List<WorkoutSetLogModel> setLogs;
   final String dateKey;
   final VoidCallback onEdit;
+  final VoidCallback? onInspect;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -43,67 +46,79 @@ class WorkoutExerciseCard extends ConsumerWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Expanded(
-                child: Column(
+          InkWell(
+            borderRadius: BorderRadius.circular(10),
+            onTap: onInspect,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      exercise.name,
-                      style: theme.textTheme.titleMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            exercise.name,
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 3),
+                          Text(
+                            '${exercise.targetSets} sets × ${exercise.targetReps}',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: allDone
+                                  ? semantic.completedForeground
+                                  : theme.colorScheme.primary,
+                              fontWeight: FontWeight.w600,
+                              fontFeatures: const [FontFeature.tabularFigures()],
+                            ),
+                          ),
+                        ],
                       ),
                     ),
-                    const SizedBox(height: 3),
                     Text(
-                      '${exercise.targetSets} sets × ${exercise.targetReps}',
-                      style: theme.textTheme.bodySmall?.copyWith(
+                      '$completedSets/${exercise.targetSets}',
+                      style: theme.textTheme.labelMedium?.copyWith(
                         color: allDone
                             ? semantic.completedForeground
-                            : theme.colorScheme.primary,
-                        fontWeight: FontWeight.w600,
+                            : semantic.textSecondary,
+                        fontWeight: FontWeight.w700,
                         fontFeatures: const [FontFeature.tabularFigures()],
+                      ),
+                    ),
+                    const SizedBox(width: 4),
+                    IconButton(
+                      visualDensity: VisualDensity.compact,
+                      padding: EdgeInsets.zero,
+                      constraints: const BoxConstraints(
+                        minWidth: 32,
+                        minHeight: 32,
+                      ),
+                      tooltip: 'Edit exercise',
+                      onPressed: onEdit,
+                      icon: Icon(
+                        Icons.edit_outlined,
+                        size: 18,
+                        color: semantic.textSecondary,
                       ),
                     ),
                   ],
                 ),
-              ),
-              Text(
-                '$completedSets/${exercise.targetSets}',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: allDone
-                      ? semantic.completedForeground
-                      : semantic.textSecondary,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const SizedBox(width: 4),
-              IconButton(
-                visualDensity: VisualDensity.compact,
-                padding: EdgeInsets.zero,
-                constraints: const BoxConstraints(minWidth: 32, minHeight: 32),
-                tooltip: 'Edit exercise',
-                onPressed: onEdit,
-                icon: Icon(
-                  Icons.edit_outlined,
-                  size: 18,
-                  color: semantic.textSecondary,
-                ),
-              ),
-            ],
-          ),
-          if (exercise.notes.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
-            Text(
-              exercise.notes,
-              style: theme.textTheme.bodySmall?.copyWith(
-                color: semantic.textSecondary,
-              ),
+                if (exercise.notes.trim().isNotEmpty) ...[
+                  const SizedBox(height: 6),
+                  Text(
+                    exercise.notes,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: semantic.textSecondary,
+                    ),
+                  ),
+                ],
+              ],
             ),
-          ],
+          ),
           const SizedBox(height: 12),
           Wrap(
             spacing: 8,

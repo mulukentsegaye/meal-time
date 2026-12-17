@@ -80,6 +80,19 @@ class DriftHydrationRepository implements HydrationRepository {
   }
 
   @override
+  Future<void> softDeleteLog(String logId) async {
+    final now = DateTime.now();
+    await (_db.update(_db.hydrationLogs)..where((t) => t.id.equals(logId)))
+        .write(
+      HydrationLogsCompanion(
+        isDeleted: const Value(true),
+        updatedAt: Value(now),
+        isSynced: const Value(false),
+      ),
+    );
+  }
+
+  @override
   Future<HydrationWindowModel?> toggleWindowReminder(
     String windowId,
     bool enabled,

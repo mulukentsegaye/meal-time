@@ -31,6 +31,31 @@ class DriftWorkoutRepository implements WorkoutRepository {
   }
 
   @override
+  Stream<List<WorkoutSetLogModel>> watchExerciseHistory(String exerciseId) {
+    final query = _db.select(_db.workoutSetLogs)
+      ..where((t) =>
+          t.exerciseId.equals(exerciseId) &
+          t.isCompleted.equals(true) &
+          t.isDeleted.equals(false))
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.dateKey),
+        (t) => OrderingTerm.asc(t.setNumber),
+      ]);
+    return query.watch().map((rows) => rows.map(_mapSetLog).toList());
+  }
+
+  @override
+  Stream<List<WorkoutSetLogModel>> watchCompletedSetLogs() {
+    final query = _db.select(_db.workoutSetLogs)
+      ..where((t) => t.isCompleted.equals(true) & t.isDeleted.equals(false))
+      ..orderBy([
+        (t) => OrderingTerm.desc(t.dateKey),
+        (t) => OrderingTerm.asc(t.setNumber),
+      ]);
+    return query.watch().map((rows) => rows.map(_mapSetLog).toList());
+  }
+
+  @override
   Future<void> toggleSetLog({
     required String dateKey,
     required String exerciseId,

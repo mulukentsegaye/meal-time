@@ -132,6 +132,42 @@ final consistencySummaryProvider = StreamProvider<ConsistencySummary>((ref) {
   return ref.watch(weightRepositoryProvider).watchConsistencySummary(anchor);
 });
 
+/// Read-only reactive meal logs for any arbitrary calendar date key (`yyyy-MM-dd`).
+final dailyMealLogsByDateProvider =
+    StreamProvider.family<List<DailyMealLogModel>, String>((ref, dateKey) {
+  return ref.watch(mealRepositoryProvider).watchDailyLogs(dateKey);
+});
+
+/// Reactive hydration intake logs for any arbitrary calendar date key.
+final dailyHydrationLogsByDateProvider =
+    StreamProvider.family<List<HydrationLogModel>, String>((ref, dateKey) {
+  return ref.watch(hydrationRepositoryProvider).watchDailyLogs(dateKey);
+});
+
+/// Reactive workout set logs for any arbitrary calendar date key.
+final dailyWorkoutLogsByDateProvider =
+    StreamProvider.family<List<WorkoutSetLogModel>, String>((ref, dateKey) {
+  return ref.watch(workoutRepositoryProvider).watchSetLogsForDate(dateKey);
+});
+
+/// Completed workout set logs across all dates for a specific exercise.
+final exerciseHistoryProvider =
+    StreamProvider.family<List<WorkoutSetLogModel>, String>((ref, exerciseId) {
+  return ref.watch(workoutRepositoryProvider).watchExerciseHistory(exerciseId);
+});
+
+/// All completed workout set logs across all exercises and dates.
+final completedWorkoutHistoryProvider =
+    StreamProvider<List<WorkoutSetLogModel>>((ref) {
+  return ref.watch(workoutRepositoryProvider).watchCompletedSetLogs();
+});
+
+/// Historical daily log instances associated with a meal template.
+final mealTemplateLogsProvider =
+    StreamProvider.family<List<DailyMealLogModel>, String>((ref, templateId) {
+  return ref.watch(mealRepositoryProvider).watchTemplateLogs(templateId);
+});
+
 // ---------------------------------------------------------------------------
 // Navigation & interactive state notifiers (Riverpod 3 Notifier API)
 // ---------------------------------------------------------------------------

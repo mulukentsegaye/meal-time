@@ -4,6 +4,8 @@ import 'package:intl/intl.dart';
 abstract final class TimeUtils {
   static final DateFormat _dateKeyFormat = DateFormat('yyyy-MM-dd');
   static final DateFormat _shortDateFormat = DateFormat('MMM d');
+  static final DateFormat _dateWithYearFormat = DateFormat('MMM d, y');
+  static final DateFormat _fullDateFormat = DateFormat('EEE, MMM d, y');
   static final DateFormat _headerDateFormat = DateFormat('EEEE, MMM d');
 
   /// Returns canonical `yyyy-MM-dd` date key for local calendar day.
@@ -25,6 +27,37 @@ abstract final class TimeUtils {
 
   /// Formats e.g. `Dec 4`.
   static String formatShortDate(DateTime date) => _shortDateFormat.format(date);
+
+  /// Formats e.g. `Dec 4, 2026`.
+  static String formatDateWithYear(DateTime date) =>
+      _dateWithYearFormat.format(date);
+
+  /// Formats e.g. `Fri, Dec 4, 2026`.
+  static String formatFullDate(DateTime date) => _fullDateFormat.format(date);
+
+  /// Formats integer counts with thousands commas, e.g. `2,900`.
+  static String formatCount(int value) {
+    final negative = value < 0;
+    final str = value.abs().toString();
+    final buf = StringBuffer();
+    for (var i = 0; i < str.length; i++) {
+      final remaining = str.length - i;
+      if (i > 0 && remaining % 3 == 0) {
+        buf.write(',');
+      }
+      buf.write(str[i]);
+    }
+    return negative ? '-$buf' : buf.toString();
+  }
+
+  /// Formats the 30-minute pre-meal water hold range (e.g. `12:30 PM – 01:00 PM`).
+  static String formatPreMealBufferWindow(int hour, int minute) {
+    final mealMinutes = hour * 60 + minute;
+    final holdStart = (mealMinutes - 30).clamp(0, 23 * 60 + 59);
+    final startLabel = formatTimeOfDay(holdStart ~/ 60, holdStart % 60);
+    final endLabel = formatTimeOfDay(hour, minute);
+    return '$startLabel – $endLabel';
+  }
 
   /// Formats hour/minute into clean 12-hour label like `08:00 AM`.
   static String formatTimeOfDay(int hour, int minute) {
@@ -112,6 +145,16 @@ abstract final class TimeUtils {
     if (heightCm <= 0 || weightKg <= 0) return 0;
     final meters = heightCm / 100.0;
     return weightKg / (meters * meters);
+  }
+
+  /// Computes weight in kg corresponding to a target [bmi] and [heightCm].
+  static double weightForBmi({
+    required double heightCm,
+    required double bmi,
+  }) {
+    if (heightCm <= 0 || bmi <= 0) return 0;
+    final meters = heightCm / 100.0;
+    return bmi * meters * meters;
   }
 
   /// Human-friendly calm BMI context label.

@@ -49,6 +49,15 @@ class DriftMealRepository implements MealRepository {
   }
 
   @override
+  Stream<List<DailyMealLogModel>> watchTemplateLogs(String templateId) {
+    final query = _db.select(_db.dailyMealLogs)
+      ..where(
+          (t) => t.templateId.equals(templateId) & t.isDeleted.equals(false))
+      ..orderBy([(t) => OrderingTerm.desc(t.dateKey)]);
+    return query.watch().map((rows) => rows.map(_mapLog).toList());
+  }
+
+  @override
   Future<List<DailyMealLogModel>> getDailyLogs(String dateKey) async {
     final rows = await (_db.select(_db.dailyMealLogs)
           ..where((t) => t.dateKey.equals(dateKey) & t.isDeleted.equals(false))

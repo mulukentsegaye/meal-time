@@ -6,6 +6,7 @@ import 'package:meal_time/core/providers/app_providers.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
+import 'package:meal_time/features/today/presentation/widgets/today_detail_sheets.dart';
 
 /// Compact glanceable hydration banner with smart 30-min pre-meal buffer status
 /// and quick +250ml / +500ml intake buttons.
@@ -43,73 +44,91 @@ class _HydrationBannerState extends ConsumerState<HydrationBanner> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
-            children: [
-              Icon(
-                Icons.water_drop_outlined,
-                size: 18,
-                color: theme.colorScheme.primary,
-              ),
-              const SizedBox(width: 6),
-              Text(
-                'Hydration',
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-              const Spacer(),
-              Flexible(
-                child: StatusPill(
-                  label: bufferStatus.pillText,
-                  tone: bufferStatus.isHoldWindow
-                      ? StatusPillTone.amber
-                      : StatusPillTone.emerald,
-                  icon: bufferStatus.isHoldWindow
-                      ? Icons.schedule_rounded
-                      : Icons.check_circle_outline_rounded,
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 12),
-          Row(
-            crossAxisAlignment: CrossAxisAlignment.baseline,
-            textBaseline: TextBaseline.alphabetic,
-            children: [
-              Text(
-                _formatMl(totalMl),
-                style: theme.textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              Text(
-                ' / ${_formatMl(goalMl)} ml',
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: semantic.textSecondary,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-              const Spacer(),
-              Text(
-                '${(progress * 100).round()}%',
-                style: theme.textTheme.labelMedium?.copyWith(
-                  color: semantic.completedForeground,
-                  fontWeight: FontWeight.w700,
-                  fontFeatures: const [FontFeature.tabularFigures()],
-                ),
-              ),
-            ],
-          ),
-          const SizedBox(height: 8),
-          ClipRRect(
-            borderRadius: BorderRadius.circular(999),
-            child: LinearProgressIndicator(
-              value: progress,
-              minHeight: 7,
-              backgroundColor: semantic.border,
-              valueColor: AlwaysStoppedAnimation<Color>(
-                theme.colorScheme.primary,
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: () => showHydrationDetailsSheet(context),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: 2),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(
+                        Icons.water_drop_outlined,
+                        size: 18,
+                        color: theme.colorScheme.primary,
+                      ),
+                      const SizedBox(width: 6),
+                      Text(
+                        'Hydration',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      const SizedBox(width: 4),
+                      Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: semantic.textSecondary,
+                      ),
+                      const Spacer(),
+                      Flexible(
+                        child: StatusPill(
+                          label: bufferStatus.pillText,
+                          tone: bufferStatus.isHoldWindow
+                              ? StatusPillTone.amber
+                              : StatusPillTone.emerald,
+                          icon: bufferStatus.isHoldWindow
+                              ? Icons.schedule_rounded
+                              : Icons.check_circle_outline_rounded,
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 12),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        _formatMl(totalMl),
+                        style: theme.textTheme.titleLarge?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      Text(
+                        ' / ${_formatMl(goalMl)} ml',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: semantic.textSecondary,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                      const Spacer(),
+                      Text(
+                        '${(progress * 100).round()}%',
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: semantic.completedForeground,
+                          fontWeight: FontWeight.w700,
+                          fontFeatures: const [FontFeature.tabularFigures()],
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: LinearProgressIndicator(
+                      value: progress,
+                      minHeight: 7,
+                      backgroundColor: semantic.border,
+                      valueColor: AlwaysStoppedAnimation<Color>(
+                        theme.colorScheme.primary,
+                      ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),

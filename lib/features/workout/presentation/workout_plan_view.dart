@@ -9,6 +9,7 @@ import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/rest_timer_pill.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
 import 'package:meal_time/features/workout/presentation/widgets/exercise_editor_sheet.dart';
+import 'package:meal_time/features/workout/presentation/widgets/workout_detail_sheets.dart';
 import 'package:meal_time/features/workout/presentation/widgets/workout_exercise_card.dart';
 
 /// Embedded home-workout routine view inside the Routine tab.
@@ -72,11 +73,16 @@ class WorkoutPlanView extends ConsumerWidget {
                         ),
                       ),
                       const Spacer(),
-                      StatusPill(
-                        label: '$completedSets/$totalSets sets',
-                        tone: completedSets > 0 && completedSets == totalSets
-                            ? StatusPillTone.emerald
-                            : StatusPillTone.neutral,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => showWorkoutHistorySheet(context),
+                        child: StatusPill(
+                          label: '$completedSets/$totalSets sets',
+                          tone: completedSets > 0 && completedSets == totalSets
+                              ? StatusPillTone.emerald
+                              : StatusPillTone.neutral,
+                          icon: Icons.history_rounded,
+                        ),
                       ),
                     ],
                   ),
@@ -204,6 +210,11 @@ class WorkoutPlanView extends ConsumerWidget {
                   exercise: ex,
                   setLogs: logsByExercise[ex.id] ?? const [],
                   dateKey: dateKey,
+                  onInspect: () => showWorkoutExerciseDetailSheet(
+                    context,
+                    initialExercise: ex,
+                    dateKey: dateKey,
+                  ),
                   onEdit: () =>
                       showExerciseEditorSheet(context: context, existing: ex),
                 ),

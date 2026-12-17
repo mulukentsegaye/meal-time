@@ -6,6 +6,10 @@ abstract class WorkoutRepository {
 
   Stream<List<WorkoutSetLogModel>> watchSetLogsForDate(String dateKey);
 
+  Stream<List<WorkoutSetLogModel>> watchExerciseHistory(String exerciseId);
+
+  Stream<List<WorkoutSetLogModel>> watchCompletedSetLogs();
+
   Future<void> toggleSetLog({
     required String dateKey,
     required String exerciseId,

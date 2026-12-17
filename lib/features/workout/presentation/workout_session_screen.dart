@@ -6,6 +6,7 @@ import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/rest_timer_pill.dart';
 import 'package:meal_time/features/workout/presentation/widgets/exercise_editor_sheet.dart';
+import 'package:meal_time/features/workout/presentation/widgets/workout_detail_sheets.dart';
 import 'package:meal_time/features/workout/presentation/widgets/workout_exercise_card.dart';
 
 /// Focused Mon/Wed/Fri workout session screen launched from Today's quick-start card.
@@ -45,6 +46,11 @@ class WorkoutSessionScreen extends ConsumerWidget {
       appBar: AppBar(
         title: const Text('Today\'s Workout'),
         actions: [
+          IconButton(
+            tooltip: 'Workout history',
+            onPressed: () => showWorkoutHistorySheet(context),
+            icon: const Icon(Icons.history_rounded),
+          ),
           IconButton(
             tooltip: 'Rest timer',
             onPressed: () => ref.read(restTimerProvider.notifier).open(),
@@ -114,6 +120,11 @@ class WorkoutSessionScreen extends ConsumerWidget {
                   exercise: ex,
                   setLogs: logsByExercise[ex.id] ?? const [],
                   dateKey: dateKey,
+                  onInspect: () => showWorkoutExerciseDetailSheet(
+                    context,
+                    initialExercise: ex,
+                    dateKey: dateKey,
+                  ),
                   onEdit: () =>
                       showExerciseEditorSheet(context: context, existing: ex),
                 ),

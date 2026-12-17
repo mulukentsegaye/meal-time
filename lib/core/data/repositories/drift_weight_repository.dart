@@ -439,6 +439,25 @@ class DriftWeightRepository implements WeightRepository {
   }
 
   @override
+  Future<void> updateWeightEntry({
+    required String id,
+    required double weightKg,
+    required DateTime recordedAt,
+    String? note,
+  }) async {
+    final now = DateTime.now();
+    await (_db.update(_db.weightEntries)..where((t) => t.id.equals(id))).write(
+      WeightEntriesCompanion(
+        weightKg: Value(weightKg),
+        recordedAt: Value(recordedAt),
+        note: Value(note?.trim().isEmpty == true ? null : note?.trim()),
+        updatedAt: Value(now),
+        isSynced: const Value(false),
+      ),
+    );
+  }
+
+  @override
   Future<void> softDeleteWeightEntry(String entryId) async {
     final now = DateTime.now();
     await (_db.update(_db.weightEntries)..where((t) => t.id.equals(entryId)))

@@ -8,6 +8,7 @@ import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/utils/time_utils.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
+import 'package:meal_time/features/plan/presentation/widgets/routine_detail_sheets.dart';
 import 'package:meal_time/features/settings/presentation/settings_screen.dart';
 import 'package:meal_time/features/today/presentation/widgets/meal_editor_sheet.dart';
 import 'package:meal_time/features/workout/presentation/workout_plan_view.dart';
@@ -111,25 +112,27 @@ class _MealAndWaterPlanView extends ConsumerWidget {
       children: [
         Row(
           children: [
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Default Meal Schedule',
-                  style: theme.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w700,
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Default Meal Schedule',
+                    style: theme.textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
                   ),
-                ),
-                Text(
-                  '${templates.length} meals · ~$totalTemplateCalories kcal/day',
-                  style: theme.textTheme.bodySmall?.copyWith(
-                    color: semantic.textSecondary,
-                    fontFeatures: const [FontFeature.tabularFigures()],
+                  Text(
+                    '${templates.length} meals · ~$totalTemplateCalories kcal/day',
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: semantic.textSecondary,
+                      fontFeatures: const [FontFeature.tabularFigures()],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-            const Spacer(),
+            const SizedBox(width: 10),
             FilledButton.tonalIcon(
               style: FilledButton.styleFrom(
                 backgroundColor: semantic.completedSurface,
@@ -148,6 +151,10 @@ class _MealAndWaterPlanView extends ConsumerWidget {
         const SizedBox(height: 10),
         for (final tpl in templates) ...[
           AppCard(
+            onTap: () => showMealTemplateDetailSheet(
+              context,
+              initialTemplate: tpl,
+            ),
             padding: const EdgeInsets.all(14),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,6 +276,10 @@ class _MealAndWaterPlanView extends ConsumerWidget {
                 if (i > 0) Divider(color: semantic.border),
                 ListTile(
                   dense: true,
+                  onTap: () => showHydrationWindowDetailSheet(
+                    context,
+                    initialWindow: windows[i],
+                  ),
                   leading: Icon(
                     Icons.water_drop_outlined,
                     size: 18,

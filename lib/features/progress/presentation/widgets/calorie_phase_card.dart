@@ -2,7 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:meal_time/core/domain/models/progress_models.dart';
 import 'package:meal_time/core/theme/app_colors.dart';
+import 'package:meal_time/core/utils/time_utils.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
+import 'package:meal_time/core/widgets/detail_sheet_widgets.dart';
+import 'package:meal_time/core/widgets/status_pill.dart';
 
 /// 30-day calorie phase selector (Week 1–4 + Custom).
 class CaloriePhaseCard extends StatelessWidget {
@@ -27,18 +30,39 @@ class CaloriePhaseCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '30-Day Calorie Target',
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-          const SizedBox(height: 3),
-          Text(
-            'Gradually ramp intake over 4 weeks or set a custom target.',
-            style: theme.textTheme.bodySmall?.copyWith(
-              color: semantic.textSecondary,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      '30-Day Calorie Target',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 3),
+                    Text(
+                      '${activePhase.label} · ${activePhase.subtitle} (${(activePhase.multiplier * 100).round()}% of $customCalories kcal)',
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: semantic.textSecondary,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Phase breakdown',
+                visualDensity: VisualDensity.compact,
+                onPressed: () => _showPhaseDetailsSheet(context),
+                icon: Icon(
+                  Icons.info_outline_rounded,
+                  size: 18,
+                  color: semantic.textSecondary,
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 12),
           Wrap(
@@ -111,6 +135,78 @@ class CaloriePhaseCard extends StatelessWidget {
               );
             }).toList(),
           ),
+        ],
+      ),
+    );
+  }
+
+  void _showPhaseDetailsSheet(BuildContext context) {
+    final theme = Theme.of(context);
+    final semantic = context.semanticColors;
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      useSafeArea: true,
+      builder: (ctx) => DetailSheetScaffold(
+        title: '30-Day Calorie Phases',
+        subtitle:
+            'Ramp targets relative to your ${TimeUtils.formatCount(customCalories)} kcal baseline',
+        children: [
+          for (final phase in CaloriePhase.values) ...[
+            Padding(
+              padding: const EdgeInsets.only(bottom: 8),
+              child: DetailSurfaceBox(
+                onTap: () async {
+                  Navigator.of(ctx).pop();
+                  if (phase == CaloriePhase.custom) {
+                    final custom = await _promptCustomCalories(
+                      context,
+                      customCalories,
+                    );
+                    if (custom != null) {
+                      onSelectPhase(CaloriePhase.custom, custom);
+                    }
+                  } else {
+                    onSelectPhase(phase, null);
+                  }
+                },
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            phase.label,
+                            style: theme.textTheme.titleSmall?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          Text(
+                            '${phase.subtitle} · ${(phase.multiplier * 100).round()}% of baseline',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: semantic.textSecondary,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    StatusPill(
+                      label:
+                          '${TimeUtils.formatCount(phase.targetForBase(customCalories))} kcal',
+                      tone: phase == activePhase
+                          ? StatusPillTone.emerald
+                          : StatusPillTone.neutral,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
         ],
       ),
     );

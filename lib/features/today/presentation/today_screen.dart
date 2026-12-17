@@ -13,6 +13,7 @@ import 'package:meal_time/features/today/presentation/widgets/hydration_banner.d
 import 'package:meal_time/features/today/presentation/widgets/meal_editor_sheet.dart';
 import 'package:meal_time/features/today/presentation/widgets/meal_timeline_card.dart';
 import 'package:meal_time/features/today/presentation/widgets/permission_onboarding_banner.dart';
+import 'package:meal_time/features/today/presentation/widgets/today_detail_sheets.dart';
 import 'package:meal_time/features/workout/presentation/workout_session_screen.dart';
 
 class TodayScreen extends ConsumerWidget {
@@ -103,6 +104,7 @@ class TodayScreen extends ConsumerWidget {
                   completedMeals: completedMealsCount,
                   totalMeals: meals.length,
                   phase: phase,
+                  onTap: () => showCalorieBreakdownSheet(context),
                   onPhaseTap: () =>
                       ref.read(selectedTabProvider.notifier).setTab(2),
                 ),
@@ -204,6 +206,10 @@ class TodayScreen extends ConsumerWidget {
                       onToggleComplete: () => ref
                           .read(mealTimeControllerProvider)
                           .toggleMealCompleted(meal),
+                      onOpenDetails: () => showMealLogDetailSheet(
+                        context,
+                        initialMeal: meal,
+                      ),
                       onEdit: () => showMealEditorSheet(
                         context: context,
                         existingLog: meal,

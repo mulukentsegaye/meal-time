@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:meal_time/core/domain/models/progress_models.dart';
 import 'package:meal_time/core/providers/app_providers.dart';
@@ -9,7 +8,9 @@ import 'package:meal_time/core/widgets/app_card.dart';
 import 'package:meal_time/core/widgets/status_pill.dart';
 import 'package:meal_time/features/progress/presentation/widgets/calorie_phase_card.dart';
 import 'package:meal_time/features/progress/presentation/widgets/consistency_card.dart';
+import 'package:meal_time/features/progress/presentation/widgets/day_tracked_details_sheet.dart';
 import 'package:meal_time/features/progress/presentation/widgets/weight_chart_card.dart';
+import 'package:meal_time/features/progress/presentation/widgets/weight_detail_sheets.dart';
 import 'package:meal_time/features/settings/presentation/settings_screen.dart';
 
 class ProgressScreen extends ConsumerWidget {
@@ -107,6 +108,21 @@ class ProgressScreen extends ConsumerWidget {
                               sub: deltaKg == 0
                                   ? 'Start ${startingKg.toStringAsFixed(1)} kg'
                                   : '${deltaKg >= 0 ? '+' : ''}${deltaKg.toStringAsFixed(1)} kg vs start',
+                              onTap: weights.isNotEmpty
+                                  ? () => showWeightEntryDetailSheet(
+                                        context,
+                                        entryId: weights.last.id,
+                                      )
+                                  : () => showBmiBaselineDetailSheet(
+                                        context,
+                                        onEditStats: profile == null
+                                            ? null
+                                            : () => _showEditStatsDialog(
+                                                  context: context,
+                                                  ref: ref,
+                                                  profile: profile,
+                                                ),
+                                      ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -115,6 +131,16 @@ class ProgressScreen extends ConsumerWidget {
                               label: 'Height',
                               value: '${heightCm.toStringAsFixed(0)} cm',
                               sub: 'Baseline profile',
+                              onTap: () => showBmiBaselineDetailSheet(
+                                context,
+                                onEditStats: profile == null
+                                    ? null
+                                    : () => _showEditStatsDialog(
+                                          context: context,
+                                          ref: ref,
+                                          profile: profile,
+                                        ),
+                              ),
                             ),
                           ),
                           const SizedBox(width: 10),
@@ -123,17 +149,40 @@ class ProgressScreen extends ConsumerWidget {
                               label: 'BMI',
                               value: bmi.toStringAsFixed(1),
                               sub: bmi < 18.5 ? 'Gain phase' : 'Balanced',
+                              onTap: () => showBmiBaselineDetailSheet(
+                                context,
+                                onEditStats: profile == null
+                                    ? null
+                                    : () => _showEditStatsDialog(
+                                          context: context,
+                                          ref: ref,
+                                          profile: profile,
+                                        ),
+                              ),
                             ),
                           ),
                         ],
                       ),
                       const SizedBox(height: 12),
-                      StatusPill(
-                        label:
-                            'BMI ${bmi.toStringAsFixed(1)} · ${TimeUtils.bmiCategory(bmi)}',
-                        tone: bmi >= 18.5
-                            ? StatusPillTone.emerald
-                            : StatusPillTone.neutral,
+                      InkWell(
+                        borderRadius: BorderRadius.circular(999),
+                        onTap: () => showBmiBaselineDetailSheet(
+                          context,
+                          onEditStats: profile == null
+                              ? null
+                              : () => _showEditStatsDialog(
+                                    context: context,
+                                    ref: ref,
+                                    profile: profile,
+                                  ),
+                        ),
+                        child: StatusPill(
+                          label:
+                              'BMI ${bmi.toStringAsFixed(1)} · ${TimeUtils.bmiCategory(bmi)}',
+                          tone: bmi >= 18.5
+                              ? StatusPillTone.emerald
+                              : StatusPillTone.neutral,
+                        ),
                       ),
                     ],
                   ),
@@ -141,11 +190,17 @@ class ProgressScreen extends ConsumerWidget {
                 const SizedBox(height: 12),
                 WeightChartCard(
                   entries: weights,
-                  onAddWeighIn: () => _showAddWeightSheet(
+                  heightCm: heightCm,
+                  onAddWeighIn: () => showLogOrEditWeightSheet(
                     context: context,
                     ref: ref,
                     suggestedWeight: currentKg,
                   ),
+                  onSelectEntry: (entry) => showWeightEntryDetailSheet(
+                    context,
+                    entryId: entry.id,
+                  ),
+                  onViewAll: () => showAllWeightEntriesSheet(context),
                   onDeleteEntry: (entry) => ref
                       .read(weightRepositoryProvider)
                       .softDeleteWeightEntry(entry.id),
@@ -163,7 +218,17 @@ class ProgressScreen extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 if (consistency != null)
-                  ConsistencyCard(summary: consistency)
+                  ConsistencyCard(
+                    summary: consistency,
+                    onSelectDay: (day) => showDayTrackedDetailsSheet(
+                      context,
+                      initialDate: day.date,
+                    ),
+                    onOpenCalendar: () => showDayTrackedDetailsSheet(
+                      context,
+                      initialDate: DateTime.now(),
+                    ),
+                  )
                 else
                   AppCard(
                     padding: const EdgeInsets.all(20),
@@ -182,144 +247,6 @@ class ProgressScreen extends ConsumerWidget {
         ],
       ),
     );
-  }
-
-  Future<void> _showAddWeightSheet({
-    required BuildContext context,
-    required WidgetRef ref,
-    required double suggestedWeight,
-  }) async {
-    final weightController =
-        TextEditingController(text: suggestedWeight.toStringAsFixed(1));
-    final noteController = TextEditingController();
-    final formKey = GlobalKey<FormState>();
-    var selectedDate = DateTime.now();
-
-    await showModalBottomSheet<void>(
-      context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
-      builder: (ctx) => StatefulBuilder(
-        builder: (ctx, setState) {
-          final theme = Theme.of(ctx);
-          final semantic = ctx.semanticColors;
-          final bottomInset = MediaQuery.of(ctx).viewInsets.bottom;
-
-          return SingleChildScrollView(
-            padding: EdgeInsets.fromLTRB(20, 16, 20, 20 + bottomInset),
-            child: Form(
-              key: formKey,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Center(
-                    child: Container(
-                      width: 36,
-                      height: 4,
-                      decoration: BoxDecoration(
-                        color: semantic.border,
-                        borderRadius: BorderRadius.circular(999),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-                  Text('Log Weigh-In', style: theme.textTheme.titleLarge),
-                  const SizedBox(height: 14),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: TextFormField(
-                          controller: weightController,
-                          autofocus: true,
-                          keyboardType: const TextInputType.numberWithOptions(
-                            decimal: true,
-                          ),
-                          decoration: const InputDecoration(
-                            labelText: 'Weight (kg)',
-                            hintText: '53.5',
-                          ),
-                          validator: (v) {
-                            final parsed = double.tryParse(v?.trim() ?? '');
-                            if (parsed == null || parsed < 25 || parsed > 250) {
-                              return 'Enter valid kg';
-                            }
-                            return null;
-                          },
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: InkWell(
-                          borderRadius: BorderRadius.circular(12),
-                          onTap: () async {
-                            final picked = await showDatePicker(
-                              context: ctx,
-                              initialDate: selectedDate,
-                              firstDate: DateTime(2020),
-                              lastDate: DateTime.now().add(
-                                const Duration(days: 1),
-                              ),
-                            );
-                            if (picked != null) {
-                              setState(() => selectedDate = picked);
-                            }
-                          },
-                          child: InputDecorator(
-                            decoration: const InputDecoration(
-                              labelText: 'Date',
-                              suffixIcon: Icon(
-                                Icons.calendar_today_outlined,
-                                size: 17,
-                              ),
-                            ),
-                            child: Text(TimeUtils.formatShortDate(selectedDate)),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: noteController,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(
-                      labelText: 'Note (optional)',
-                      hintText: 'e.g. Morning fasted weigh-in',
-                    ),
-                  ),
-                  const SizedBox(height: 20),
-                  FilledButton(
-                    style: FilledButton.styleFrom(
-                      padding: const EdgeInsets.symmetric(vertical: 15),
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(14),
-                      ),
-                    ),
-                    onPressed: () async {
-                      if (!(formKey.currentState?.validate() ?? false)) return;
-                      await ref.read(weightRepositoryProvider).addWeightEntry(
-                            weightKg:
-                                double.parse(weightController.text.trim()),
-                            recordedAt: selectedDate,
-                            note: noteController.text,
-                          );
-                      if (ctx.mounted) {
-                        HapticFeedback.lightImpact();
-                        Navigator.of(ctx).pop();
-                      }
-                    },
-                    child: const Text('Save Weigh-In'),
-                  ),
-                ],
-              ),
-            ),
-          );
-        },
-      ),
-    );
-    weightController.dispose();
-    noteController.dispose();
   }
 
   Future<void> _showEditStatsDialog({
@@ -405,52 +332,66 @@ class _StatTile extends StatelessWidget {
     required this.label,
     required this.value,
     required this.sub,
+    this.onTap,
   });
 
   final String label;
   final String value;
   final String sub;
+  final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final semantic = context.semanticColors;
+    final radius = BorderRadius.circular(12);
     return Container(
-      padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
         color: semantic.subtleFill,
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: radius,
         border: Border.all(color: semantic.border),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            label,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: semantic.textSecondary,
-              fontSize: 10,
+      child: Material(
+        type: MaterialType.transparency,
+        borderRadius: radius,
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          borderRadius: radius,
+          onTap: onTap,
+          child: Padding(
+            padding: const EdgeInsets.all(12),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  label,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: semantic.textSecondary,
+                    fontSize: 10,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  value,
+                  style: theme.textTheme.titleMedium?.copyWith(
+                    fontWeight: FontWeight.w700,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  sub,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.labelSmall?.copyWith(
+                    color: semantic.textSecondary,
+                    fontSize: 10,
+                  ),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 4),
-          Text(
-            value,
-            style: theme.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.w700,
-              fontFeatures: const [FontFeature.tabularFigures()],
-            ),
-          ),
-          const SizedBox(height: 2),
-          Text(
-            sub,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: theme.textTheme.labelSmall?.copyWith(
-              color: semantic.textSecondary,
-              fontSize: 10,
-            ),
-          ),
-        ],
+        ),
       ),
     );
   }

@@ -5,19 +5,21 @@ import 'package:meal_time/core/theme/app_colors.dart';
 import 'package:meal_time/core/utils/time_utils.dart';
 import 'package:meal_time/core/widgets/app_card.dart';
 
-/// Clean timeline meal card: tap to toggle completion with subtle emerald tint;
-/// tap Edit to open the MealEditorSheet.
+/// Clean timeline meal card: tap the check button to toggle completion;
+/// tap the card body to view tracked meal details, or tap Edit to modify.
 class MealTimelineCard extends StatelessWidget {
   const MealTimelineCard({
     super.key,
     required this.meal,
     required this.onToggleComplete,
     required this.onEdit,
+    this.onOpenDetails,
   });
 
   final DailyMealLogModel meal;
   final VoidCallback onToggleComplete;
   final VoidCallback onEdit;
+  final VoidCallback? onOpenDetails;
 
   @override
   Widget build(BuildContext context) {
@@ -26,10 +28,11 @@ class MealTimelineCard extends StatelessWidget {
     final completed = meal.isCompleted;
 
     return AppCard(
-      onTap: () {
-        HapticFeedback.lightImpact();
-        onToggleComplete();
-      },
+      onTap: onOpenDetails ??
+          () {
+            HapticFeedback.lightImpact();
+            onToggleComplete();
+          },
       backgroundColor:
           completed ? semantic.completedSurface : theme.colorScheme.surface,
       borderColor: completed ? semantic.completedBorder : semantic.border,
@@ -37,34 +40,41 @@ class MealTimelineCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: AnimatedContainer(
-              duration: const Duration(milliseconds: 200),
-              width: 24,
-              height: 24,
-              decoration: BoxDecoration(
-                color: completed
-                    ? theme.colorScheme.primary
-                    : Colors.transparent,
-                shape: BoxShape.circle,
-                border: Border.all(
+          InkWell(
+            borderRadius: BorderRadius.circular(999),
+            onTap: () {
+              HapticFeedback.lightImpact();
+              onToggleComplete();
+            },
+            child: Padding(
+              padding: const EdgeInsets.all(4),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 200),
+                width: 24,
+                height: 24,
+                decoration: BoxDecoration(
                   color: completed
                       ? theme.colorScheme.primary
-                      : semantic.textSecondary.withValues(alpha: 0.45),
-                  width: 1.75,
+                      : Colors.transparent,
+                  shape: BoxShape.circle,
+                  border: Border.all(
+                    color: completed
+                        ? theme.colorScheme.primary
+                        : semantic.textSecondary.withValues(alpha: 0.45),
+                    width: 1.75,
+                  ),
                 ),
+                child: completed
+                    ? Icon(
+                        Icons.check_rounded,
+                        size: 16,
+                        color: theme.colorScheme.onPrimary,
+                      )
+                    : null,
               ),
-              child: completed
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 16,
-                      color: theme.colorScheme.onPrimary,
-                    )
-                  : null,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
